@@ -100,7 +100,10 @@ The feel: Linear's calm, dense precision, with Emil Kowalski's motion. Quiet sur
 ## Surfaces
 
 - **Spec. Flat by default.** Page, sidebar, and content sit on `background` or `sidebar` with no shadow.
-- **Spec. Raised surfaces float.** Menus, popovers, selects, toasts: `bg-popover shadow-raised`, no solid border (the shadow carries a hairline ring). Dialogs and sheets: `shadow-overlay`. Light mode lifts with soft shadow; dark mode lifts with a lighter surface, a hairline, and a 1px top highlight, because soft shadows vanish on dark grounds.
+- **Spec. Raised surfaces float.** Menus, popovers, selects, toasts: `bg-popover shadow-raised`, no solid border (the shadow carries a hairline ring). Dialogs and sheets: `shadow-overlay`. Dark mode also lifts with a lighter surface.
+- **Rule. Edges are even and shadows are faint.** Every raised surface gets one hairline ring of the same weight on all sides, and a soft shadow held close to it. No top highlight or inner glow, on surfaces or on buttons.
+  Why: the top highlight made the top edge look thick, and the old shadows felt heavy.
+  <!-- 2026-12-13: "I kinda don't like how the thick border at the top of components look like" · "I also hate the shadows, refine it or opt to drop it." · picked mock B (soft shadow) -->
 - **Spec. Inputs keep a real border** (`border-input`), since their edge has to be visible.
 - **Rule. Toasts match the theme.** In light mode a toast is light (or frosted glass on native), never a dark slab.
   Why *(inferred)*: a dark toast breaks the light surface.

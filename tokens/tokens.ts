@@ -174,28 +174,27 @@ export const radii = { sm: 6, md: 8, lg: 10, xl: 12, "2xl": 16, full: 9999 };
 type ShadowLayer = { x: number; y: number; blur: number; spread: number; color: string; inset?: boolean };
 
 // Raised = menus, popovers, cards that float. Overlay = dialogs and sheets.
-// Dark mode leans on a hairline ring and a top highlight, because soft shadows vanish on dark grounds.
+// One even hairline ring, then a soft shadow held close to the surface. No top highlight:
+// it doubled the top edge. Dark mode needs a stronger shadow to show at all.
 export const shadow: Record<Theme, Record<"raised" | "overlay", ShadowLayer[]>> = {
   light: {
     raised: [
-      { x: 0, y: 0, blur: 0, spread: 1, color: `oklch(0.215 0.008 ${hue.neutral} / 7%)` },
-      { x: 0, y: 4, blur: 12, spread: -2, color: `oklch(0.215 0.008 ${hue.neutral} / 10%)` },
+      { x: 0, y: 0, blur: 0, spread: 1, color: `oklch(0.215 0.008 ${hue.neutral} / 9%)` },
+      { x: 0, y: 2, blur: 8, spread: -2, color: `oklch(0.215 0.008 ${hue.neutral} / 8%)` },
     ],
     overlay: [
-      { x: 0, y: 0, blur: 0, spread: 1, color: `oklch(0.215 0.008 ${hue.neutral} / 7%)` },
-      { x: 0, y: 16, blur: 40, spread: -8, color: `oklch(0.215 0.008 ${hue.neutral} / 22%)` },
+      { x: 0, y: 0, blur: 0, spread: 1, color: `oklch(0.215 0.008 ${hue.neutral} / 9%)` },
+      { x: 0, y: 12, blur: 32, spread: -12, color: `oklch(0.215 0.008 ${hue.neutral} / 16%)` },
     ],
   },
   dark: {
     raised: [
-      { x: 0, y: 1, blur: 0, spread: 0, color: "oklch(1 0 0 / 5%)", inset: true },
-      { x: 0, y: 0, blur: 0, spread: 1, color: "oklch(1 0 0 / 9%)" },
-      { x: 0, y: 8, blur: 24, spread: -4, color: "oklch(0 0 0 / 50%)" },
+      { x: 0, y: 0, blur: 0, spread: 1, color: "oklch(1 0 0 / 8%)" },
+      { x: 0, y: 4, blur: 16, spread: -4, color: "oklch(0 0 0 / 40%)" },
     ],
     overlay: [
-      { x: 0, y: 1, blur: 0, spread: 0, color: "oklch(1 0 0 / 6%)", inset: true },
-      { x: 0, y: 0, blur: 0, spread: 1, color: "oklch(1 0 0 / 10%)" },
-      { x: 0, y: 24, blur: 64, spread: -12, color: "oklch(0 0 0 / 70%)" },
+      { x: 0, y: 0, blur: 0, spread: 1, color: "oklch(1 0 0 / 9%)" },
+      { x: 0, y: 16, blur: 40, spread: -12, color: "oklch(0 0 0 / 55%)" },
     ],
   },
 };
