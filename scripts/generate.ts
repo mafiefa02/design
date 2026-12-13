@@ -43,8 +43,21 @@ if (failures.length) throw new Error(`Contrast too low:\n  ${failures.join("\n  
 
 // ---- CSS variables ----------------------------------------------------------
 
+// Type and weight scale go into plain CSS too, so stacks without Tailwind get them.
+const typeVars = (): Record<string, string> => ({
+  ...Object.fromEntries(Object.entries(t.weight).map(([k, v]) => [`font-weight-${k}`, String(v)])),
+  ...Object.fromEntries(
+    Object.entries(t.text).flatMap(([k, [size, leading, tracking]]) => [
+      [`text-${k}`, rem(size)],
+      [`text-${k}--line-height`, String(+(leading / size).toFixed(3))],
+      [`text-${k}--letter-spacing`, `${tracking}em`],
+    ]),
+  ),
+});
+
 const shared: Record<string, string> = {
   radius: rem(t.radii.lg),
+  ...Object.fromEntries(Object.entries(t.radii).map(([k, v]) => [`radius-${k}`, v === 9999 ? "9999px" : rem(v)])),
   "font-sans": t.font.sans,
   "font-mono": t.font.mono,
   ...Object.fromEntries(Object.entries(t.ease).map(([k, v]) => [`ease-${k}`, bezier(v)])),
@@ -75,7 +88,7 @@ out(
   "dist/tokens.css",
   `
 /* Generated from tokens/tokens.ts. Do not edit. */
-${block(":root", { ...shared, ...themed("light") })}
+${block(":root", { ...shared, ...typeVars(), ...themed("light") })}
 
 ${block(".dark", themed("dark"))}
 
@@ -164,14 +177,7 @@ const themeStatic: Record<string, string> = {
   "font-sans": t.font.sans,
   "font-mono": t.font.mono,
   ...Object.fromEntries(Object.entries(t.ease).map(([k, v]) => [`ease-${k}`, bezier(v)])),
-  ...Object.fromEntries(Object.entries(t.weight).map(([k, v]) => [`font-weight-${k}`, String(v)])),
-  ...Object.fromEntries(
-    Object.entries(t.text).flatMap(([k, [size, leading, tracking]]) => [
-      [`text-${k}`, rem(size)],
-      [`text-${k}--line-height`, String(+(leading / size).toFixed(3))],
-      [`text-${k}--letter-spacing`, `${tracking}em`],
-    ]),
-  ),
+  ...typeVars(),
 };
 
 for (const [k, v] of Object.entries({ ...themeInline, ...themeStatic })) {

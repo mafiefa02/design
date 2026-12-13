@@ -20,7 +20,7 @@ export type Step = (typeof steps)[number];
 // OKLCH lightness per step. Finer at the light end; dark mode is its own scale, not a mirror.
 const lightness: Record<Theme, number[]> = {
   light: [0.993, 0.982, 0.963, 0.946, 0.929, 0.906, 0.872, 0.8, 0.52, 0.47, 0.49, 0.215],
-  dark: [0.145, 0.172, 0.2, 0.226, 0.252, 0.285, 0.335, 0.42, 0.555, 0.63, 0.735, 0.965],
+  dark: [0.145, 0.178, 0.21, 0.243, 0.272, 0.305, 0.355, 0.44, 0.555, 0.63, 0.735, 0.965],
 };
 
 // Vividness peaks at the solid step and fades at both ends. Dark mode runs calmer.
