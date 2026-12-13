@@ -29,11 +29,14 @@ const shadowCss = (layers: (typeof t.shadow)["light"]["raised"]) =>
     .join(", ");
 const camel = (s: string) => s.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
 
-const failures = t.themes.flatMap((theme) =>
-  t.contrastPairs.flatMap(([fg, bg, min]) => {
-    const ratio = wcagContrast(parseColor(t.color[theme][fg]), parseColor(t.color[theme][bg]));
-    return ratio < min ? [`${theme}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1, needs ${min}:1`] : [];
-  }),
+const failures = t.accentNames.flatMap((accent) =>
+  t.themes.flatMap((theme) =>
+    t.contrastPairs.flatMap(([fg, bg, min]) => {
+      const c = t.accentColors[accent][theme];
+      const ratio = wcagContrast(parseColor(c[fg]), parseColor(c[bg]));
+      return ratio < min ? [`${accent} ${theme}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1, needs ${min}:1`] : [];
+    }),
+  ),
 );
 if (failures.length) throw new Error(`Contrast too low:\n  ${failures.join("\n  ")}`);
 
@@ -106,6 +109,20 @@ const themed = (theme: t.Theme): Record<string, string> => ({
   "shadow-overlay": shadowCss(t.shadow[theme].overlay),
 });
 
+const accentVars = (accent: t.AccentPresetName, theme: t.Theme) => ({
+  ...Object.fromEntries(t.accentRamps[accent][theme].accent.map((v, i) => [`accent-${i + 1}`, v])),
+  ...Object.fromEntries(t.accentTokens.map((k) => [k, refVar(t.colorRefs[theme][k])])),
+});
+// Two classes deep on both sides, so they beat tokens.css's `.dark` whatever the
+// import order. The dark rule comes last so a swatch inside a dark area wins, and it
+// also matches a `.dark` area nested under the accent, which would otherwise reset to ink.
+const accentRules: Rules = Object.fromEntries(
+  t.accentNames.flatMap((a) => [
+    [`[data-accent="${a}"]:not(.dark)`, Object.fromEntries(Object.entries(accentVars(a, "light")).map(([k, v]) => [`--${k}`, v]))],
+    [`.dark[data-accent="${a}"], .dark [data-accent="${a}"], [data-accent="${a}"] .dark`, Object.fromEntries(Object.entries(accentVars(a, "dark")).map(([k, v]) => [`--${k}`, v]))],
+  ]),
+);
+
 const block = (selector: string, vars: Record<string, string>) =>
   `${selector} {\n${Object.entries(vars)
     .map(([k, v]) => `  --${k}: ${v};`)
@@ -118,6 +135,8 @@ out(
 ${block(":root", { ...shared, ...typeVars(), ...themed("light") })}
 
 ${block(".dark", themed("dark"))}
+
+${toCss(accentRules, true)}
 
 ${toCss(touchVars, true)}
 `,
@@ -332,7 +351,7 @@ const registryItem = {
     light: { ...shared, ...themed("light") },
     dark: themed("dark"),
   },
-  css: { ...touchVars, ...motion, ...typeUtils, ...base },
+  css: { ...accentRules, ...touchVars, ...motion, ...typeUtils, ...base },
 };
 // `:root:root` so it wins over tokens.css and Tailwind's theme layer in any import order.
 for (const name of Object.keys(t.fontPresets) as t.FontPresetName[]) {
@@ -365,6 +384,18 @@ out(
       color: Object.fromEntries(
         t.themes.map((th) => [th, Object.fromEntries(Object.entries(t.color[th]).map(([k, v]) => [k, { oklch: v, hex: hex(v) }]))]),
       ),
+      accentPresets: Object.fromEntries(
+        t.accentNames.map((a) => [
+          a,
+          {
+            label: t.accentPresets[a].label,
+            ...Object.fromEntries(
+              t.themes.map((th) => [th, Object.fromEntries(t.accentTokens.map((k) => [k, { oklch: t.accentColors[a][th][k], hex: hex(t.accentColors[a][th][k]) }]))]),
+            ),
+          },
+        ]),
+      ),
+      defaultAccent: t.defaultAccent,
       weight: t.weight,
       font: t.font,
       fontPresets: t.fontPresets,
@@ -405,6 +436,26 @@ ${(Object.keys(t.color.light) as t.ColorToken[])
       `    static let ${camel(k)} = Color(UIColor { $0.userInterfaceStyle == .dark ? ${swiftColor(t.color.dark[k])} : ${swiftColor(t.color.light[k])} })`,
   )
   .join("\n")}
+  }
+
+  enum Accent: String, CaseIterable {
+${t.accentNames.map((a) => `    case ${a}`).join("\n")}
+
+    var label: String {
+      switch self {
+${t.accentNames.map((a) => `      case .${a}: return "${t.accentPresets[a].label}"`).join("\n")}
+      }
+    }
+
+${t.accentTokens
+  .map(
+    (k) => `    var ${camel(k)}: Color {
+      switch self {
+${t.accentNames.map((a) => `      case .${a}: return Color(UIColor { $0.userInterfaceStyle == .dark ? ${swiftColor(t.accentColors[a].dark[k])} : ${swiftColor(t.accentColors[a].light[k])} })`).join("\n")}
+      }
+    }`,
+  )
+  .join("\n\n")}
   }
 
   enum Text {
@@ -452,7 +503,9 @@ const argb = (v: string) => {
   return `Color(0x${h(c.a)}${h(c.r)}${h(c.g)}${h(c.b)})`;
 };
 const colorKeys = Object.keys(t.color.light) as t.ColorToken[];
-const kotlinPalette = (theme: t.Theme) => colorKeys.map((k) => `    ${camel(k)} = ${argb(t.color[theme][k])},`).join("\n");
+const kotlinPalette = (theme: t.Theme, accent: t.AccentPresetName = t.defaultAccent) =>
+  colorKeys.map((k) => `    ${camel(k)} = ${argb(t.accentColors[accent][theme][k])},`).join("\n");
+const pascal = (s: string) => s[0].toUpperCase() + s.slice(1);
 // Compose springs take stiffness and damping ratio; convert from Apple's duration + bounce.
 const kotlinSpring = ({ duration, bounce }: { duration: number; bounce: number }) =>
   `spring<Float>(dampingRatio = ${n(1 - bounce)}f, stiffness = ${n((2 * Math.PI / duration) ** 2)}f)`;
@@ -476,16 +529,22 @@ data class DsColors(
 ${colorKeys.map((k) => `    val ${camel(k)}: Color,`).join("\n")}
 )
 
-val LightColors = DsColors(
-${kotlinPalette("light")}
+enum class DsAccent(val label: String) { ${t.accentNames.map((a) => `${pascal(a)}("${t.accentPresets[a].label}")`).join(", ")} }
+
+private val lightAccents = mapOf(
+${t.accentNames.map((a) => `    DsAccent.${pascal(a)} to DsColors(\n${kotlinPalette("light", a).replace(/^/gm, "    ")}\n    ),`).join("\n")}
 )
 
-val DarkColors = DsColors(
-${kotlinPalette("dark")}
+private val darkAccents = mapOf(
+${t.accentNames.map((a) => `    DsAccent.${pascal(a)} to DsColors(\n${kotlinPalette("dark", a).replace(/^/gm, "    ")}\n    ),`).join("\n")}
 )
+
+val LightColors = lightAccents.getValue(DsAccent.${pascal(t.defaultAccent)})
+val DarkColors = darkAccents.getValue(DsAccent.${pascal(t.defaultAccent)})
 
 @Composable
-fun dsColors(): DsColors = if (isSystemInDarkTheme()) DarkColors else LightColors
+fun dsColors(accent: DsAccent = DsAccent.${pascal(t.defaultAccent)}): DsColors =
+    (if (isSystemInDarkTheme()) darkAccents else lightAccents).getValue(accent)
 
 object DsText {
 ${Object.entries(t.text)

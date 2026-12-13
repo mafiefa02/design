@@ -10,8 +10,6 @@ import { extname, join, relative, resolve } from "node:path";
 type Check = { id: string; why: string; exts: string[]; warn?: true } & ({ line: RegExp } | { file: (text: string) => number[] });
 
 const web = [".css", ".scss", ".tsx", ".jsx", ".ts", ".js", ".vue", ".svelte", ".html"];
-const slowMs = String.raw`(30[1-9]|3[1-9]\d|[4-9]\d\d|\d{4,})ms`;
-const slowS = String.raw`(0?\.(3[1-9]|[4-9])\d*|[1-9]\d*(\.\d+)?)s`;
 
 const checks: Check[] = [
   {
@@ -27,23 +25,15 @@ const checks: Check[] = [
     exts: web,
   },
   {
-    id: "scale-zero",
-    line: /scale\(0\)|\bscale-0\b|scale:\s*0\s*[,;}]/,
-    why: "Nothing appears from nothing. Enter from scale(var(--enter-scale)) with opacity 0.",
+    id: "primary-as-text",
+    line: /(?<![\w-])text-(primary|sidebar-primary|ring)(?![\w-])|(?<![\w-])text-(\[var\(|\()--(color-)?primary\)|(?<![\w-])color:\s*["'`]?var\(--(color-)?primary\)/,
+    why: "primary is a fill; as text it is too dim on the dark page. Use text-accent-text (var(--accent-text)).",
     exts: web,
   },
   {
-    id: "slow-ui-motion",
-    line: new RegExp(
-      [
-        String.raw`\bduration-(30[1-9]|3[1-9]\d|[4-9]\d\d|\d{4,})\b`,
-        String.raw`\bduration-\[${slowMs}\]`,
-        String.raw`(transition|animation)[^;]*\b${slowMs}`,
-        String.raw`(transition|animation)[^;]*(?<![\w.])${slowS}\b`,
-        String.raw`duration:\s*(0?\.(3[1-9]|[4-9])\d*|[1-9])\b`,
-      ].join("|"),
-    ),
-    why: "Product UI motion stays at or under 300ms. Use a --duration-* token.",
+    id: "scale-zero",
+    line: /scale\(0\)|\bscale-0\b|scale:\s*0\s*[,;}]/,
+    why: "Nothing appears from nothing. Enter from scale(var(--enter-scale)) with opacity 0.",
     exts: web,
   },
   {

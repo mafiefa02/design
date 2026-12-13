@@ -32,9 +32,14 @@ The feel: Linear's calm, dense precision, with Emil Kowalski's motion. Quiet sur
   | 5 | Selected | 11 | Secondary text |
   | 6 | Separator | 12 | Primary text |
 
-- **Rule. The accent is our own blue, not Linear's indigo.** `hue.accent` 256 is a clear cobalt; Linear sits near 275, which reads violet. Grays lean to the same hue. Why: the system should feel like Afief's, not a copy.
+- **Rule. The default accent is our own blue, not Linear's indigo.** `ink` (hue 256) is a clear cobalt; Linear sits near 275, which reads violet. Grays lean to the same hue. Why: the system should feel like Afief's, not a copy.
   <!-- 2026-12-13: "adjust the primary color so it does not feel 1:1 to Linear, I still like blue tho" -->
-- **Spec. One accent.** `hue.accent` in `tokens.ts` re-brands everything. Fill exactly one primary action per view with `bg-primary`; every other button stays neutral.
+- **Rule. Apps may offer accent themes: `ink`, `kopi`, `sambal`, `jett`.** Set `data-accent="<name>"` on `<html>` (or on any element, for a preview swatch); no attribute means `ink`. Offer them next to the light / dark / system switch, each as a swatch with its name. Grays never change with the accent. New accents go in `accentPresets` in `tokens.ts`; the generator darkens a fill until white text passes 4.5:1, and fails the build if any text pair fails for any accent.
+  Why *(inferred)*: visitors pick a color they like, and the page stays one system.
+  <!-- 2026-12-13 (portfolio): "Keep the theme selector" · asked "Make accent themes a design-system rule?": "Yes" -->
+- **Spec. Sambal is red, so red never means danger by color alone.** Destructive actions keep their word or icon (see status colors below), which is what tells them apart from a Sambal primary button.
+- **Spec. One accent per view.** Fill exactly one primary action per view with `bg-primary`, hover `bg-primary-hover`; every other button stays neutral.
+- **Spec. Accent as text is `text-accent-text`,** for links, selected tabs and small accent labels. `text-primary` is a fill color and reads too dim on the dark page; `pnpm check` flags it.
 - **Spec. Text has three levels.** `text-foreground` for content, `text-muted-foreground` for secondary, `text-faint` for metadata and hints (3:1 minimum, so never for anything a person must read to act).
 - **Spec. Status colors are text, not fills.** `text-destructive`, `text-success`, `text-warning`, always with an icon or word, never color alone. A destructive action is red text on a neutral button. A solid red fill is only for the final confirm in a dialog, and only in light mode (white on dark-mode red is 3.66:1).
 - **Rule. Light and dark ship together, and "System" follows the device live.** Listen for `prefers-color-scheme` changes; don't read it only on load. Offer a light / dark / system switch.
@@ -157,7 +162,7 @@ Anatomy for the pieces every app uses.
 
 | Component | Anatomy |
 | --- | --- |
-| Button | `h-control px-control-pad gap-1.5 rounded-md text-control font-medium press hit`. Icon side: `pl-control-pad-icon`. Primary: `bg-primary text-primary-foreground`. Default: `bg-secondary` with an inset hairline. Ghost: no fill until hover. Icon-only: `size-control hit`. |
+| Button | `h-control px-control-pad gap-1.5 rounded-md text-control font-medium press hit`. Icon side: `pl-control-pad-icon`. Primary: `bg-primary text-primary-foreground hover:bg-primary-hover`. Default: `bg-secondary` with an inset hairline. Ghost: no fill until hover. Icon-only: `size-control hit`. |
 | Input | `h-control-field px-2.5 rounded-md border border-input bg-transparent`. Base styles raise field text to 16px on touch screens, so iOS doesn't zoom. Placeholder `text-faint` and shows an example, not the label. |
 | Focus | `outline-2 outline-offset-1 outline-ring` on `:focus-visible` only. |
 | Menu, select, popover | Container `p-1 rounded-xl bg-popover shadow-raised pop min-w-48`. Item `h-control-item px-2 gap-2 rounded-md text-control`, highlighted `bg-accent`. Shortcut `ml-auto text-xs text-faint`. Separator `-mx-1 my-1 h-px bg-border`. |
@@ -183,7 +188,10 @@ Anatomy for the pieces every app uses.
   <!-- 2026-10-20 (mobile app): "when they scroll up on the sheet, it should switch smoothly to full screen" -->
 - **Spec. Decide in order.** (1) Should it animate at all? Things used 100+ times a day and anything started from the keyboard do not animate. (2) What is it for: spatial sense, state, feedback, or avoiding a jarring jump? "It looks cool" is not a reason on a frequent surface. (3) Easing. (4) Duration.
 - **Spec. Easing:** `--ease-out` for anything entering, exiting, or pressed; `--ease-in-out` for things moving on screen; `--ease-drawer` for sheets. Never `ease-in`, never `linear` outside progress and marquees.
-- **Spec. Duration:** press 120ms, menus and tooltips 160ms, dialogs 200ms, sheets 300ms. Nothing in product UI goes slower. Exits are faster than enters (`--duration-exit` 120ms).
+- **Spec. Duration:** press 120ms, menus and tooltips 160ms, dialogs 200ms, sheets 300ms. Exits are faster than enters (`--duration-exit` 120ms).
+- **Rule. Duration is a judgment call, not a lint.** Controls use the durations above. Motion that explains or shows something (a showcase picture, an onboarding moment, a first-load entrance) may run longer when the motion is the point and it plays rarely.
+  Why: a fixed 300ms cap flags animations that are actually needed.
+  <!-- 2026-12-13: "Let's remove this rule I think. It's gonna flag actually needed animations." -->
 - **Spec. Use the classes.** `press` (scale 0.97 on press), `pop` (menus, popovers, tooltips: scale from 0.96 at the trigger's origin), `dialog` (same, centered), `sheet` (slides from the bottom), `fade`. They read Base UI / UI SDK (`data-starting-style`, `data-ending-style`, `--transform-origin`) and Radix (`data-state`) attributes.
 - **Spec.** Animate only `transform` and `opacity`. Name the properties; never `transition: all`. Never enter from `scale(0)`. Use transitions, not keyframes, for anything that can be triggered quickly, so it can be interrupted.
 - **Spec.** Reduced motion keeps fades and drops movement; the classes already do this, including Radix exits.

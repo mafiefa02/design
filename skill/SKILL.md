@@ -14,8 +14,10 @@ The rules live in `DESIGN.md` and the values in `tokens/tokens.ts` of https://gi
 | shadcn/ui (Tailwind v4) | `npx shadcn@latest add https://design.afiefabd.com/r/afief.json`. It writes the theme, base styles, type scale and motion utilities into the app's CSS. |
 | Tailwind without shadcn | `pnpm add @afiefabd/design`, then `@import "@afiefabd/design/tailwind.css";` and `@import "@afiefabd/design/base.css";` after `@import "tailwindcss";`. |
 | UI SDK, Effect UI, plain CSS | `pnpm add @afiefabd/design`, then import `@afiefabd/design/tokens.css`, `/base.css` and `/motion.css`. Style parts through `data-*` state attributes with the `pop`, `dialog`, `sheet`, `fade`, `press` classes. |
-| SwiftUI | Copy `dist/native/Tokens.swift`. Use `DS.Colors`, `DS.Space`, `DS.Radius`, `DS.Motion`. |
-| Jetpack Compose | Copy `dist/native/Tokens.kt` and change its `package` line. Read colors with `dsColors()`. |
+| SwiftUI | Copy `dist/native/Tokens.swift`. Use `DS.Colors`, `DS.Space`, `DS.Radius`, `DS.Motion`; accent themes through `DS.Accent.<name>`. |
+| Jetpack Compose | Copy `dist/native/Tokens.kt` and change its `package` line. Read colors with `dsColors()`, or `dsColors(DsAccent.Kopi)` for an accent theme. |
+
+Accent themes on the web: set `data-accent="ink|kopi|sambal|jett"` on `<html>`.
 
 Web fonts are not installed by any of the above. Run `pnpm exec design fonts <preset>` (default `jakarta`) and import the `fonts.css` it writes after the design system's CSS.
 
@@ -23,7 +25,7 @@ Web fonts are not installed by any of the above. Run `pnpm exec design fonts <pr
 
 1. **Reuse first.** Use a shadcn/ui component when one exists. When none does, stop and ask Afief to run `/pick-ui-library`.
 2. **Mock non-trivial UI first.** Any new screen, layout, or copy change: build 2–3 distinct mocks (the `mock` skill), show screenshots, stop for a pick.
-3. **Build with tokens only.** Semantic color names (`bg-primary`, `text-muted-foreground`), the type scale, `--duration-*` and `--ease-*`. No raw hex, no palette colors like `bg-blue-500`.
+3. **Build with tokens only.** Semantic color names (`bg-primary`, `text-accent-text`, `text-muted-foreground`), the type scale, `--duration-*` and `--ease-*`. No raw hex, no palette colors like `bg-blue-500`.
 4. **Check.** Run `pnpm exec design check src` (or `node <design-repo>/scripts/check.ts src`) (add `--skip=dir,dir` for folders to ignore). Fix every hit, or end the line with `/* design-ok: <reason> */`.
 5. **Stress it.** After a big UI change run `/break-ui`. After motion work, ask Afief to run `/review-animations`.
 

@@ -27,7 +27,11 @@ pnpm exec design fonts jakarta --out src/styles/fonts.css   # or bricolage, calm
 @import "./fonts.css";
 ```
 
+Accent themes: set `data-accent="kopi"` (or `sambal`, `jett`) on `<html>`; the default is `ink`.
+
 Lint the app with `pnpm exec design check src`.
+
+Upgrading from 0.2: the `slow-ui-motion` check is gone, `primary-as-text` is new (use `text-accent-text`), and dark mode's `--accent-10` is now darker than `--accent-9`, as `primary-hover`.
 
 Upgrading from 0.1: the default font is now Plus Jakarta Sans. Run `design fonts jakarta` and remove the Inter import. Agents read `node_modules/@afiefabd/design/DESIGN.md`.
 

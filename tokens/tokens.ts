@@ -1,4 +1,4 @@
-import { clampChroma } from "culori";
+import { clampChroma, wcagContrast } from "culori";
 
 export const themes = ["light", "dark"] as const;
 export type Theme = (typeof themes)[number];
@@ -9,10 +9,21 @@ export type Theme = (typeof themes)[number];
 // has a job (1 page, 2 subtle surface, 3 control, 4 hover, 5 selected, 6 separator,
 // 7 border, 8 strong border / focus, 9 solid fill, 10 fill hover, 11 secondary
 // text, 12 primary text). Semantic tokens point at a step and are the only tier
-// components use. Change `hue.accent` and the whole system re-brands.
+// components use. Each accent preset brings its own accent ramp; nothing else changes.
 
-// Accent is a clear cobalt, bluer than Linear's indigo (~275). Grays lean the same way so they sit with it.
-export const hue = { neutral: 255, accent: 256, danger: 25, warning: 75, success: 155 };
+// Ink is a clear cobalt, bluer than Linear's indigo (~275), so the system doesn't
+// read as a copy. Grays lean to ink under every accent, so switching never shifts the surfaces.
+export const accentPresets = {
+  ink: { label: "Ink", hue: 256 },
+  kopi: { label: "Kopi", hue: 55 },
+  sambal: { label: "Sambal", hue: 27 },
+  jett: { label: "Jett", hue: 195 },
+} as const;
+export type AccentPresetName = keyof typeof accentPresets;
+export const accentNames = Object.keys(accentPresets) as AccentPresetName[];
+export const defaultAccent: AccentPresetName = "ink";
+
+export const hue = { neutral: 255, accent: accentPresets[defaultAccent].hue, danger: 25, warning: 75, success: 155 };
 export type Ramp = keyof typeof hue;
 export const steps = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 export type Step = (typeof steps)[number];
@@ -42,17 +53,41 @@ const oklch = (l: number, c: number, h: number) => {
   return `oklch(${+l.toFixed(3)} ${+(fit.c ?? 0).toFixed(3)} ${h})`;
 };
 
-export const ramps = Object.fromEntries(
-  themes.map((theme) => [
-    theme,
-    Object.fromEntries(
-      (Object.keys(hue) as Ramp[]).map((ramp) => [
-        ramp,
-        steps.map((_, i) => oklch(stepLightness(ramp, theme, i), chroma(ramp, theme, i), hue[ramp])),
-      ]),
-    ),
-  ]),
-) as Record<Theme, Record<Ramp, string[]>>;
+const ramp = (name: Ramp, theme: Theme, h: number) =>
+  steps.map((_, i) => oklch(stepLightness(name, theme, i), chroma(name, theme, i), h));
+
+const onSolid = "oklch(0.99 0 0)";
+
+// Some hues are brighter at the same lightness (cyan, amber), so white text on
+// their fill drops under 4.5:1. The fill steps darker until it passes, and the hover
+// sits one notch darker still: in both themes a pressed or hovered fill darkens.
+const accentRamp = (theme: Theme, h: number) => {
+  const r = ramp("accent", theme, h);
+  let l = lightness[theme][8];
+  while (wcagContrast(onSolid, oklch(l, chroma("accent", theme, 8), h)) < 4.5) l -= 0.005;
+  r[8] = oklch(l, chroma("accent", theme, 8), h);
+  r[9] = oklch(l - 0.05, chroma("accent", theme, 9), h);
+  return r;
+};
+
+const rampsFor = (accent: AccentPresetName) =>
+  Object.fromEntries(
+    themes.map((theme) => [
+      theme,
+      Object.fromEntries(
+        (Object.keys(hue) as Ramp[]).map((name) => [
+          name,
+          name === "accent" ? accentRamp(theme, accentPresets[accent].hue) : ramp(name, theme, hue[name]),
+        ]),
+      ),
+    ]),
+  ) as Record<Theme, Record<Ramp, string[]>>;
+
+export const accentRamps = Object.fromEntries(accentNames.map((a) => [a, rampsFor(a)])) as Record<
+  AccentPresetName,
+  Record<Theme, Record<Ramp, string[]>>
+>;
+export const ramps = accentRamps[defaultAccent];
 
 type Ref = `${Ramp}-${Step}` | `oklch(${string})`;
 
@@ -67,7 +102,11 @@ const semantic = (theme: Theme) =>
     popover: theme === "light" ? "oklch(1 0 0)" : "neutral-3",
     "popover-foreground": "neutral-12",
     primary: "accent-9",
-    "primary-foreground": "oklch(0.99 0 0)",
+    "primary-foreground": onSolid,
+    "primary-hover": "accent-10",
+    // Accent as text: links, selected tabs, small labels. `primary` is a fill and is
+    // too dim to read as text on the dark page.
+    "accent-text": "accent-11",
     secondary: "neutral-3",
     "secondary-foreground": "neutral-12",
     muted: "neutral-3",
@@ -89,7 +128,7 @@ const semantic = (theme: Theme) =>
     sidebar: "neutral-2",
     "sidebar-foreground": "neutral-12",
     "sidebar-primary": "accent-9",
-    "sidebar-primary-foreground": "oklch(0.99 0 0)",
+    "sidebar-primary-foreground": onSolid,
     "sidebar-accent": "neutral-4",
     "sidebar-accent-foreground": "neutral-12",
     "sidebar-border": "neutral-6",
@@ -100,21 +139,34 @@ export type ColorToken = keyof ReturnType<typeof semantic>;
 
 export const colorRefs: Record<Theme, Record<ColorToken, Ref>> = { light: semantic("light"), dark: semantic("dark") };
 
-export const resolve = (theme: Theme, ref: Ref): string => {
+export const resolve = (theme: Theme, ref: Ref, accent: AccentPresetName = defaultAccent): string => {
   if (ref.startsWith("oklch(")) return ref;
-  const [ramp, step] = ref.split("-") as [Ramp, string];
-  return ramps[theme][ramp][Number(step) - 1];
+  const [name, step] = ref.split("-") as [Ramp, string];
+  return accentRamps[accent][theme][name][Number(step) - 1];
 };
 
-export const color = Object.fromEntries(
-  themes.map((theme) => [
-    theme,
-    Object.fromEntries(Object.entries(colorRefs[theme]).map(([k, ref]) => [k, resolve(theme, ref)])),
-  ]),
-) as Record<Theme, Record<ColorToken, string>>;
+const colorsFor = (accent: AccentPresetName) =>
+  Object.fromEntries(
+    themes.map((theme) => [
+      theme,
+      Object.fromEntries(Object.entries(colorRefs[theme]).map(([k, ref]) => [k, resolve(theme, ref, accent)])),
+    ]),
+  ) as Record<Theme, Record<ColorToken, string>>;
+
+export const accentColors = Object.fromEntries(accentNames.map((a) => [a, colorsFor(a)])) as Record<
+  AccentPresetName,
+  Record<Theme, Record<ColorToken, string>>
+>;
+export const color = accentColors[defaultAccent];
+
+// Each accent re-declares these, because a var() resolves where it is declared,
+// not where it is used.
+export const accentTokens = (Object.keys(colorRefs.light) as ColorToken[]).filter((k) =>
+  themes.some((theme) => colorRefs[theme][k].startsWith("accent-")),
+);
 
 // Text that must stay readable on its background. The generator fails if any
-// pair drops below its minimum WCAG contrast in either theme.
+// pair drops below its minimum WCAG contrast in either theme, for any accent.
 export const contrastPairs: [fg: ColorToken, bg: ColorToken, min: number][] = [
   ["foreground", "background", 7],
   ["muted-foreground", "background", 4.5],
@@ -122,6 +174,10 @@ export const contrastPairs: [fg: ColorToken, bg: ColorToken, min: number][] = [
   ["muted-foreground", "accent", 4.5],
   ["faint", "background", 3],
   ["primary-foreground", "primary", 4.5],
+  ["primary-foreground", "primary-hover", 4.5],
+  ["accent-text", "background", 4.5],
+  ["accent-text", "card", 4.5],
+  ["accent-text", "sidebar", 4.5],
   ["popover-foreground", "popover", 7],
   ["accent-foreground", "accent", 7],
   ["sidebar-foreground", "sidebar", 7],
@@ -234,7 +290,7 @@ export const shadow: Record<Theme, Record<"raised" | "overlay", ShadowLayer[]>> 
 };
 
 // Motion follows Emil Kowalski's rules: ease-out for anything entering or exiting,
-// nothing slower than 300ms in product UI, and exits faster than enters.
+// exits faster than enters.
 export const ease = {
   out: [0.23, 1, 0.32, 1],
   "in-out": [0.77, 0, 0.175, 1],

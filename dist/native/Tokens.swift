@@ -12,6 +12,8 @@ enum DS {
     static let popoverForeground = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.9457, green: 0.9553, blue: 0.9678, alpha: 1) : UIColor(red: 0.0937, green: 0.1002, blue: 0.1088, alpha: 1) })
     static let primary = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.1296, green: 0.4434, blue: 0.8225, alpha: 1) : UIColor(red: 0, green: 0.3968, blue: 0.7995, alpha: 1) })
     static let primaryForeground = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.9868, green: 0.9868, blue: 0.9868, alpha: 1) : UIColor(red: 0.9868, green: 0.9868, blue: 0.9868, alpha: 1) })
+    static let primaryHover = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.086, green: 0.386, blue: 0.7375, alpha: 1) : UIColor(red: 0.0028, green: 0.3435, blue: 0.6963, alpha: 1) })
+    static let accentText = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.4376, green: 0.6719, blue: 0.9842, alpha: 1) : UIColor(red: 0.0938, green: 0.3708, blue: 0.7013, alpha: 1) })
     static let secondary = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.0892, green: 0.0958, blue: 0.1043, alpha: 1) : UIColor(red: 0.9431, green: 0.9527, blue: 0.9652, alpha: 1) })
     static let secondaryForeground = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.9457, green: 0.9553, blue: 0.9678, alpha: 1) : UIColor(red: 0.0937, green: 0.1002, blue: 0.1088, alpha: 1) })
     static let muted = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.0892, green: 0.0958, blue: 0.1043, alpha: 1) : UIColor(red: 0.9431, green: 0.9527, blue: 0.9652, alpha: 1) })
@@ -38,6 +40,85 @@ enum DS {
     static let sidebarAccentForeground = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.9457, green: 0.9553, blue: 0.9678, alpha: 1) : UIColor(red: 0.0937, green: 0.1002, blue: 0.1088, alpha: 1) })
     static let sidebarBorder = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.1779, green: 0.185, blue: 0.1944, alpha: 1) : UIColor(red: 0.8693, green: 0.8787, blue: 0.8911, alpha: 1) })
     static let sidebarRing = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.1296, green: 0.4434, blue: 0.8225, alpha: 1) : UIColor(red: 0, green: 0.3968, blue: 0.7995, alpha: 1) })
+  }
+
+  enum Accent: String, CaseIterable {
+    case ink
+    case kopi
+    case sambal
+    case jett
+
+    var label: String {
+      switch self {
+      case .ink: return "Ink"
+      case .kopi: return "Kopi"
+      case .sambal: return "Sambal"
+      case .jett: return "Jett"
+      }
+    }
+
+    var primary: Color {
+      switch self {
+      case .ink: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.1296, green: 0.4434, blue: 0.8225, alpha: 1) : UIColor(red: 0, green: 0.3968, blue: 0.7995, alpha: 1) })
+      case .kopi: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.6819, green: 0.3477, blue: 0.0046, alpha: 1) : UIColor(red: 0.6252, green: 0.3155, blue: 0, alpha: 1) })
+      case .sambal: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.7587, green: 0.2501, blue: 0.2232, alpha: 1) : UIColor(red: 0.7451, green: 0.1381, blue: 0.1378, alpha: 1) })
+      case .jett: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0, green: 0.5108, blue: 0.5117, alpha: 1) : UIColor(red: 0, green: 0.4725, blue: 0.4734, alpha: 1) })
+      }
+    }
+
+    var primaryHover: Color {
+      switch self {
+      case .ink: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.086, green: 0.386, blue: 0.7375, alpha: 1) : UIColor(red: 0.0028, green: 0.3435, blue: 0.6963, alpha: 1) })
+      case .kopi: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.6003, green: 0.3025, blue: 0.0004, alpha: 1) : UIColor(red: 0.5436, green: 0.2722, blue: 0.003, alpha: 1) })
+      case .sambal: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.6773, green: 0.2035, blue: 0.182, alpha: 1) : UIColor(red: 0.6618, green: 0.0813, blue: 0.0959, alpha: 1) })
+      case .jett: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.0056, green: 0.447, blue: 0.4478, alpha: 1) : UIColor(red: 0.0031, green: 0.4096, blue: 0.4104, alpha: 1) })
+      }
+    }
+
+    var accentText: Color {
+      switch self {
+      case .ink: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.4376, green: 0.6719, blue: 0.9842, alpha: 1) : UIColor(red: 0.0938, green: 0.3708, blue: 0.7013, alpha: 1) })
+      case .kopi: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.911, green: 0.5689, blue: 0.3199, alpha: 1) : UIColor(red: 0.5757, green: 0.2896, blue: 0.0028, alpha: 1) })
+      case .sambal: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.9449, green: 0.5274, blue: 0.4838, alpha: 1) : UIColor(red: 0.6452, green: 0.2009, blue: 0.1788, alpha: 1) })
+      case .jett: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.016, green: 0.7575, blue: 0.7588, alpha: 1) : UIColor(red: 0, green: 0.4348, blue: 0.4357, alpha: 1) })
+      }
+    }
+
+    var ring: Color {
+      switch self {
+      case .ink: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.1296, green: 0.4434, blue: 0.8225, alpha: 1) : UIColor(red: 0, green: 0.3968, blue: 0.7995, alpha: 1) })
+      case .kopi: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.6819, green: 0.3477, blue: 0.0046, alpha: 1) : UIColor(red: 0.6252, green: 0.3155, blue: 0, alpha: 1) })
+      case .sambal: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.7587, green: 0.2501, blue: 0.2232, alpha: 1) : UIColor(red: 0.7451, green: 0.1381, blue: 0.1378, alpha: 1) })
+      case .jett: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0, green: 0.5108, blue: 0.5117, alpha: 1) : UIColor(red: 0, green: 0.4725, blue: 0.4734, alpha: 1) })
+      }
+    }
+
+    var chart1: Color {
+      switch self {
+      case .ink: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.1296, green: 0.4434, blue: 0.8225, alpha: 1) : UIColor(red: 0, green: 0.3968, blue: 0.7995, alpha: 1) })
+      case .kopi: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.6819, green: 0.3477, blue: 0.0046, alpha: 1) : UIColor(red: 0.6252, green: 0.3155, blue: 0, alpha: 1) })
+      case .sambal: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.7587, green: 0.2501, blue: 0.2232, alpha: 1) : UIColor(red: 0.7451, green: 0.1381, blue: 0.1378, alpha: 1) })
+      case .jett: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0, green: 0.5108, blue: 0.5117, alpha: 1) : UIColor(red: 0, green: 0.4725, blue: 0.4734, alpha: 1) })
+      }
+    }
+
+    var sidebarPrimary: Color {
+      switch self {
+      case .ink: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.1296, green: 0.4434, blue: 0.8225, alpha: 1) : UIColor(red: 0, green: 0.3968, blue: 0.7995, alpha: 1) })
+      case .kopi: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.6819, green: 0.3477, blue: 0.0046, alpha: 1) : UIColor(red: 0.6252, green: 0.3155, blue: 0, alpha: 1) })
+      case .sambal: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.7587, green: 0.2501, blue: 0.2232, alpha: 1) : UIColor(red: 0.7451, green: 0.1381, blue: 0.1378, alpha: 1) })
+      case .jett: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0, green: 0.5108, blue: 0.5117, alpha: 1) : UIColor(red: 0, green: 0.4725, blue: 0.4734, alpha: 1) })
+      }
+    }
+
+    var sidebarRing: Color {
+      switch self {
+      case .ink: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.1296, green: 0.4434, blue: 0.8225, alpha: 1) : UIColor(red: 0, green: 0.3968, blue: 0.7995, alpha: 1) })
+      case .kopi: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.6819, green: 0.3477, blue: 0.0046, alpha: 1) : UIColor(red: 0.6252, green: 0.3155, blue: 0, alpha: 1) })
+      case .sambal: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.7587, green: 0.2501, blue: 0.2232, alpha: 1) : UIColor(red: 0.7451, green: 0.1381, blue: 0.1378, alpha: 1) })
+      case .jett: return Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0, green: 0.5108, blue: 0.5117, alpha: 1) : UIColor(red: 0, green: 0.4725, blue: 0.4734, alpha: 1) })
+      }
+    }
   }
 
   enum Text {
