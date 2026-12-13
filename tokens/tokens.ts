@@ -192,12 +192,13 @@ export const contrastPairs: [fg: ColorToken, bg: ColorToken, min: number][] = [
 type Face = { family: string; pkg: string };
 export type FontPreset = {
   label: string;
-  body: Face & { weight: { regular: number; medium: number; semibold: number; bold: number }; tracking: number };
+  // xHeight is the font's own x-height over its em (OS/2 sxHeight / unitsPerEm), measured from the woff2.
+  body: Face & { weight: { regular: number; medium: number; semibold: number; bold: number }; tracking: number; xHeight: number };
   heading: Face & { weight: number; tracking: number };
 };
 
 const jakarta: Face = { family: '"Plus Jakarta Sans Variable", "Plus Jakarta Sans"', pkg: "@fontsource-variable/plus-jakarta-sans" };
-const jakartaBody = { ...jakarta, weight: { regular: 400, medium: 500, semibold: 650, bold: 700 }, tracking: 0.012 };
+const jakartaBody = { ...jakarta, weight: { regular: 400, medium: 500, semibold: 650, bold: 700 }, tracking: 0.012, xHeight: 0.536 };
 
 export const fontPresets = {
   jakarta: { label: "Plus Jakarta Sans for everything", body: jakartaBody, heading: { ...jakarta, weight: 700, tracking: -0.006 } },
@@ -208,7 +209,7 @@ export const fontPresets = {
   },
   calm: {
     label: "Manrope headings, DM Sans text",
-    body: { family: '"DM Sans Variable", "DM Sans"', pkg: "@fontsource-variable/dm-sans", weight: { regular: 400, medium: 500, semibold: 600, bold: 700 }, tracking: 0 },
+    body: { family: '"DM Sans Variable", "DM Sans"', pkg: "@fontsource-variable/dm-sans", weight: { regular: 400, medium: 500, semibold: 600, bold: 700 }, tracking: 0, xHeight: 0.504 },
     heading: { family: '"Manrope Variable", "Manrope"', pkg: "@fontsource-variable/manrope", weight: 700, tracking: -0.006 },
   },
 } satisfies Record<string, FontPreset>;
@@ -219,9 +220,11 @@ export const font = {
   fallback: "ui-sans-serif, system-ui, sans-serif",
   mono: '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace',
   monoPkg: "@fontsource-variable/jetbrains-mono",
-  // Every preset's text is scaled to this x-height, so 13px reads as 13px in any font
-  // and the control sizes stay right. Headings keep their natural size.
-  xHeight: 0.546,
+  // Every preset's text is scaled to the default body font's own x-height, so 13px reads
+  // as 13px in any font and the control sizes stay right. Headings keep their natural size.
+  // A preset whose body font already matches sets no font-size-adjust at all: with one set,
+  // Chrome restyles the whole page each time a web font finishes loading.
+  xHeight: jakartaBody.xHeight,
 };
 
 export const weight = fontPresets[defaultFontPreset].body.weight;

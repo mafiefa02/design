@@ -1,6 +1,6 @@
 {
   "name": "@afiefabd/design",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Afief's design system: tokens, rules, and agent skill for web and native apps.",
   "license": "MIT",
   "type": "module",

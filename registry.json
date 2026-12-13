@@ -135,6 +135,7 @@
           "heading-weight": "700",
           "font-tracking": "0.012em",
           "heading-tracking": "-0.006em",
+          "font-size-adjust": "none",
           "font-mono": "\"JetBrains Mono Variable\", \"JetBrains Mono\", ui-monospace, monospace",
           "ease-out": "cubic-bezier(0.23, 1, 0.32, 1)",
           "ease-in-out": "cubic-bezier(0.77, 0, 0.175, 1)",
@@ -671,7 +672,7 @@
           },
           "html": {
             "font-family": "var(--font-sans)",
-            "font-size-adjust": "0.546",
+            "font-size-adjust": "var(--font-size-adjust)",
             "-webkit-font-smoothing": "antialiased",
             "-webkit-tap-highlight-color": "transparent",
             "-webkit-text-size-adjust": "100%"
