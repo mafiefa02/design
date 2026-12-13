@@ -53,7 +53,6 @@ The feel: Linear's calm, dense precision, with Emil Kowalski's motion. Quiet sur
   | `text-3xl`–`5xl` | 32 / 48 / 64 | Marketing only |
 
 - **Spec.** Numbers that change or line up use `tabular-nums`. Headings `text-wrap: balance`; paragraphs `text-wrap: pretty`. Sentence case everywhere.
-- **Spec.** Inputs on phones are 16px (`text-lg sm:text-sm`), or iOS zooms the page.
 
 ## Spacing & layout
 
@@ -73,19 +72,24 @@ The feel: Linear's calm, dense precision, with Emil Kowalski's motion. Quiet sur
 
 ## Components
 
-Anatomy for the pieces every app uses. Heights follow one scale: 24 (`h-6`, compact), 28 (`h-7`, default), 32 (`h-8`, prominent). On touch screens every target is at least 44px, even if it draws smaller.
+Anatomy for the pieces every app uses.
+
+- **Rule. Controls meet the iOS and Android touch targets on touch screens.** Size every control with `h-control-sm`, `h-control` or `h-control-lg`, never a fixed `h-7`. With a mouse they are 24 / 28 / 32px; on a touch screen they become 36 / 44 / 48px, which is iOS's 44pt control. Anything that still draws under 48px on touch (icon buttons, compact controls, checkboxes) also gets `hit`, which grows its hit area to Android's 48dp without changing its look. Native apps use `DS.Control` / `DsControl` and `minTarget` (44pt iOS, 48dp Android).
+  Why: desktop-sized controls are too small for fingers and miss the platform touch-target guidance.
+  <!-- 2026-12-13: "I feel like those buttons are too small and does not meet the recommended iOS and Android touch targets." -->
 
 | Component | Anatomy |
 | --- | --- |
-| Button | `h-7 px-2.5 gap-1.5 rounded-md text-sm font-medium press`. Icon side gets 2px less padding. Primary: `bg-primary text-primary-foreground`. Default: `bg-secondary` with an inset hairline. Ghost: no fill until hover. |
-| Input | `h-7 px-2.5 rounded-md border border-input bg-transparent text-lg sm:text-sm`. Placeholder `text-faint` and shows an example, not the label. |
+| Button | `h-control px-2.5 gap-1.5 rounded-md text-sm font-medium press`. Icon side gets 2px less padding. Primary: `bg-primary text-primary-foreground`. Default: `bg-secondary` with an inset hairline. Ghost: no fill until hover. Icon-only: `size-control hit`. |
+| Input | `h-control px-2.5 rounded-md border border-input bg-transparent`. Base styles raise field text to 16px on touch screens, so iOS doesn't zoom. Placeholder `text-faint` and shows an example, not the label. |
 | Focus | `outline-2 outline-offset-1 outline-ring` on `:focus-visible` only. |
-| Menu, select, popover | Container `p-1 rounded-xl bg-popover shadow-raised pop min-w-48`. Item `h-7 px-2 gap-2 rounded-md`, highlighted `bg-accent`. Shortcut `ml-auto text-xs text-faint`. Separator `-mx-1 my-1 h-px bg-border`. |
+| Menu, select, popover | Container `p-1 rounded-xl bg-popover shadow-raised pop min-w-48`. Item `h-control px-2 gap-2 rounded-md`, highlighted `bg-accent`. Shortcut `ml-auto text-xs text-faint`. Separator `-mx-1 my-1 h-px bg-border`. |
 | Tooltip | `px-2 py-1 rounded-md text-xs bg-popover shadow-raised pop`. 600ms delay on the first one; later ones open instantly with `data-instant`. |
 | Dialog | `rounded-2xl bg-popover shadow-overlay dialog p-5`, 440px (confirm) or 560px (form). Backdrop `bg-black/40` (dark `/60`) with `fade`. Title `text-base font-semibold`, actions bottom-right, primary last. |
 | Toast | Sonner. Bottom-right on desktop, bottom-center on phones. Same surface as a menu. One line, plus an "Undo" action when it can be undone. |
 | Status | A 6px dot or Lucide icon plus a word. Not a filled pill. |
 | Keyboard shortcut | `font-mono text-xs text-faint`, no box unless it sits alone. |
+| List row | `min-h-9` with a mouse; at least `h-control` (44px) on touch. |
 | Empty state | One sentence that points forward, and the one action that fixes it. |
 
 ## Motion
@@ -105,6 +109,8 @@ Anatomy for the pieces every app uses. Heights follow one scale: 24 (`h-6`, comp
 
 - **Spec.** Everything pressable has press feedback (`press`). Hover styles only on devices that hover (Tailwind 4's `hover:` already does this). Set `-webkit-tap-highlight-color: transparent` on controls that draw their own pressed state.
 - **Spec.** Scrollable overlays set `overscroll-behavior: contain`.
+- **Spec. Touch basics are in the base styles:** no tap flash, `touch-action: manipulation` (no double-tap delay), and no text selection on a long-pressed control. Content text stays selectable.
+- **Spec. Mobile pages** use `viewport-fit=cover` with `env(safe-area-inset-*)` padding on fixed bars and sheets, `100dvh` for app shells, `100svh` for heroes, one `theme-color` per color scheme, and never `user-scalable=no`.
 - **Spec.** Prefer undo over "Are you sure?". Confirm only what can't be undone.
 - **Spec.** Every command has a keyboard path. The command menu (⌘K) opens instantly, with no animation.
 
@@ -117,7 +123,7 @@ Anatomy for the pieces every app uses. Heights follow one scale: 24 (`h-6`, comp
 
 ## Accessibility
 
-- **Spec.** Contrast is checked at build time (`contrastPairs` in `tokens.ts`). Color is never the only signal. Focus is always visible on keyboard focus. Touch targets ≥ 44px. Respect `prefers-reduced-motion`.
+- **Spec.** Contrast is checked at build time (`contrastPairs` in `tokens.ts`). Color is never the only signal. Focus is always visible on keyboard focus. Touch targets reach 44pt on iOS and 48dp on Android (see Components). Respect `prefers-reduced-motion`.
 
 ## Native (iOS, Android)
 

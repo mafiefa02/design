@@ -157,6 +157,15 @@ export const text: Record<string, [size: number, leading: number, tracking: numb
 export const spacingUnit = 4;
 export const spacing = [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24];
 
+// Control heights. A mouse is precise, so desktop stays dense. A finger isn't, so
+// touch screens get iOS's 44pt control height, and every target's hit area reaches
+// Android's 48dp even when it draws smaller.
+export const control = {
+  fine: { sm: 24, md: 28, lg: 32 },
+  coarse: { sm: 36, md: 44, lg: 48 },
+};
+export const minTarget = { ios: 44, android: 48, web: 48 };
+
 // Fixed steps instead of shadcn's multiples of one base, so nesting stays exact:
 // a 6px item inside a menu with 4px padding needs a 10px menu (6 + 4).
 export const radii = { sm: 4, md: 6, lg: 8, xl: 10, "2xl": 14, full: 9999 };

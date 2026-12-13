@@ -39,6 +39,12 @@ if (failures.length) throw new Error(`Contrast too low:\n  ${failures.join("\n  
 
 // ---- CSS variables ----------------------------------------------------------
 
+type Rules = { [selector: string]: Rules | string };
+
+const controlVars = (pointer: keyof typeof t.control) =>
+  Object.fromEntries(Object.entries(t.control[pointer]).map(([k, v]) => [`control-${k}`, `${v}px`]));
+const touchVars: Rules = { "@media (pointer: coarse)": { ":root": Object.fromEntries(Object.entries(controlVars("coarse")).map(([k, v]) => [`--${k}`, v])) } };
+
 // Type and weight scale go into plain CSS too, so stacks without Tailwind get them.
 const typeVars = (): Record<string, string> => ({
   ...Object.fromEntries(Object.entries(t.weight).map(([k, v]) => [`font-weight-${k}`, String(v)])),
@@ -52,6 +58,8 @@ const typeVars = (): Record<string, string> => ({
 });
 
 const shared: Record<string, string> = {
+  ...controlVars("fine"),
+  "min-target": `${t.minTarget.web}px`,
   radius: rem(t.radii.lg),
   ...Object.fromEntries(Object.entries(t.radii).map(([k, v]) => [`radius-${k}`, v === 9999 ? "9999px" : rem(v)])),
   "font-sans": t.font.sans,
@@ -87,6 +95,8 @@ out(
 ${block(":root", { ...shared, ...typeVars(), ...themed("light") })}
 
 ${block(".dark", themed("dark"))}
+
+${toCss(touchVars, true)}
 `,
 );
 
@@ -95,7 +105,6 @@ ${block(".dark", themed("dark"))}
 // One nested-CSS tree feeds both the plain CSS file and the shadcn registry item.
 // `@utility x` becomes `.x` in plain CSS so non-Tailwind stacks (Effect UI, UI SDK
 // without Tailwind) get the same classes.
-type Rules = { [selector: string]: Rules | string };
 
 const enterFrom = { opacity: "0", transform: "scale(var(--enter-scale))" };
 const composedShadow =
@@ -110,6 +119,20 @@ const motion: Rules = {
   // They also keep Tailwind's ring-* working; the fallbacks cover stacks without Tailwind.
   "@utility shadow-raised": { "--tw-shadow": "var(--shadow-raised)", "box-shadow": composedShadow },
   "@utility shadow-overlay": { "--tw-shadow": "var(--shadow-overlay)", "box-shadow": composedShadow },
+  // Grows the hit area of a small control to the touch minimum without changing its look.
+  "@utility hit": {
+    "@media (pointer: coarse)": {
+      position: "relative",
+      "&::after": {
+        content: '""',
+        position: "absolute",
+        inset: "50% auto auto 50%",
+        translate: "-50% -50%",
+        width: "max(100%, var(--min-target))",
+        height: "max(100%, var(--min-target))",
+      },
+    },
+  },
   "@utility press": {
     transition: "transform var(--duration-press) var(--ease-out)",
     "&:active:not(:disabled, [aria-disabled='true'])": { transform: "scale(var(--press-scale))" },
@@ -169,7 +192,17 @@ const base: Rules = {
       "font-feature-settings": '"cv11", "ss01"',
       "-webkit-font-smoothing": "antialiased",
       "-webkit-tap-highlight-color": "transparent",
+      "-webkit-text-size-adjust": "100%",
     },
+    // Controls fire on tap without the double-tap-zoom wait, and a long press doesn't select their label.
+    "button, [role='button'], [role='tab'], [role='menuitem'], [role='option'], [role='switch'], [role='checkbox']": {
+      "touch-action": "manipulation",
+      "user-select": "none",
+      "-webkit-user-select": "none",
+    },
+    "a": { "touch-action": "manipulation" },
+    // iOS zooms into any field under 16px and never zooms back out.
+    "@media (pointer: coarse)": { "input, textarea, select": { "font-size": "max(16px, 1em)" } },
     body: {
       background: "var(--background)",
       color: "var(--foreground)",
@@ -199,6 +232,10 @@ out("dist/base.css", `/* Generated from tokens/tokens.ts. Do not edit. */\n${toC
 // ---- Tailwind v4 + shadcn ---------------------------------------------------
 
 const themeInline: Record<string, string> = {
+  "spacing-control-sm": "var(--control-sm)",
+  "spacing-control": "var(--control-md)",
+  "spacing-control-lg": "var(--control-lg)",
+  "spacing-target": "var(--min-target)",
   ...Object.fromEntries((Object.keys(t.color.light) as t.ColorToken[]).map((k) => [`color-${k}`, `var(--${k})`])),
 };
 
@@ -250,7 +287,7 @@ const registryItem = {
     light: { ...shared, ...themed("light") },
     dark: themed("dark"),
   },
-  css: { ...motion, ...base },
+  css: { ...touchVars, ...motion, ...base },
 };
 out("registry/afief.json", JSON.stringify(registryItem, null, 2) + "\n");
 out(
@@ -327,6 +364,12 @@ ${Object.entries(t.text)
 ${t.spacing.map((s) => `    static let s${s} = CGFloat(${s * t.spacingUnit})`).join("\n")}
   }
 
+  /// Native apps are always touch, so they use the touch control heights.
+  enum Control {
+${Object.entries(t.control.coarse).map(([k, v]) => `    static let ${k} = CGFloat(${v})`).join("\n")}
+    static let minTarget = CGFloat(${t.minTarget.ios})
+  }
+
   enum Radius {
 ${Object.entries(t.radii).map(([k, v]) => `    static let ${camel(k.replace(/^(\d)/, "x$1"))} = CGFloat(${v})`).join("\n")}
   }
@@ -391,6 +434,11 @@ ${Object.entries(t.text)
 
 object DsSpace {
 ${t.spacing.map((s) => `    val s${s} = ${s * t.spacingUnit}.dp`).join("\n")}
+}
+
+object DsControl {
+${Object.entries(t.control.coarse).map(([k, v]) => `    val ${k} = ${v}.dp`).join("\n")}
+    val minTarget = ${t.minTarget.android}.dp
 }
 
 object DsRadius {

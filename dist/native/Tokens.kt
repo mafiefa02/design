@@ -153,6 +153,13 @@ object DsSpace {
     val s24 = 96.dp
 }
 
+object DsControl {
+    val sm = 36.dp
+    val md = 44.dp
+    val lg = 48.dp
+    val minTarget = 48.dp
+}
+
 object DsRadius {
     val sm = 4.dp
     val md = 6.dp

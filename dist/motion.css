@@ -7,6 +7,19 @@
   --tw-shadow: var(--shadow-overlay);
   box-shadow: var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
+.hit {
+  @media (pointer: coarse) {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      translate: -50% -50%;
+      width: max(100%, var(--min-target));
+      height: max(100%, var(--min-target));
+    }
+  }
+}
 .press {
   transition: transform var(--duration-press) var(--ease-out);
   &:active:not(:disabled, [aria-disabled='true']) {

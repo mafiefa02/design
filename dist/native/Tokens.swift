@@ -69,6 +69,14 @@ enum DS {
     static let s24 = CGFloat(96)
   }
 
+  /// Native apps are always touch, so they use the touch control heights.
+  enum Control {
+    static let sm = CGFloat(36)
+    static let md = CGFloat(44)
+    static let lg = CGFloat(48)
+    static let minTarget = CGFloat(44)
+  }
+
   enum Radius {
     static let sm = CGFloat(4)
     static let md = CGFloat(6)

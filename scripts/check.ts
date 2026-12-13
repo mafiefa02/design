@@ -51,6 +51,12 @@ const checks: Check[] = [
     exts: web,
   },
   {
+    id: "fixed-control-height",
+    line: /(?=.*\bpress\b)(?=.*(?<![\w-])(min-)?h-(6|7|8|9)\b)/,
+    why: "Pressable controls use h-control-sm / h-control / h-control-lg so they reach 44px on touch screens.",
+    exts: web,
+  },
+  {
     id: "hover-on-touch",
     file: (text) => {
       // Blank out @media (hover: hover) blocks, keeping newlines so line numbers hold.
