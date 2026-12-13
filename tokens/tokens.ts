@@ -11,7 +11,8 @@ export type Theme = (typeof themes)[number];
 // text, 12 primary text). Semantic tokens point at a step and are the only tier
 // components use. Change `hue.accent` and the whole system re-brands.
 
-export const hue = { neutral: 270, accent: 274, danger: 25, warning: 75, success: 155 };
+// Accent is a clear cobalt, bluer than Linear's indigo (~275). Grays lean the same way so they sit with it.
+export const hue = { neutral: 255, accent: 256, danger: 25, warning: 75, success: 155 };
 export type Ramp = keyof typeof hue;
 export const steps = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 export type Step = (typeof steps)[number];
@@ -71,7 +72,7 @@ const semantic = (theme: Theme) =>
     "secondary-foreground": "neutral-12",
     muted: "neutral-3",
     "muted-foreground": "neutral-11",
-    faint: theme === "light" ? "oklch(0.6 0.01 270)" : "oklch(0.56 0.01 270)",
+    faint: theme === "light" ? `oklch(0.6 0.01 ${hue.neutral})` : `oklch(0.56 0.01 ${hue.neutral})`,
     accent: "neutral-4",
     "accent-foreground": "neutral-12",
     destructive: theme === "light" ? "danger-9" : "danger-10",
@@ -167,8 +168,8 @@ export const control = {
 export const minTarget = { ios: 44, android: 48, web: 48 };
 
 // Fixed steps instead of shadcn's multiples of one base, so nesting stays exact:
-// a 6px item inside a menu with 4px padding needs a 10px menu (6 + 4).
-export const radii = { sm: 4, md: 6, lg: 8, xl: 10, "2xl": 14, full: 9999 };
+// an 8px item inside a menu with 4px padding needs a 12px menu (8 + 4).
+export const radii = { sm: 6, md: 8, lg: 10, xl: 12, "2xl": 16, full: 9999 };
 
 type ShadowLayer = { x: number; y: number; blur: number; spread: number; color: string; inset?: boolean };
 
@@ -177,12 +178,12 @@ type ShadowLayer = { x: number; y: number; blur: number; spread: number; color: 
 export const shadow: Record<Theme, Record<"raised" | "overlay", ShadowLayer[]>> = {
   light: {
     raised: [
-      { x: 0, y: 0, blur: 0, spread: 1, color: "oklch(0.215 0.008 270 / 7%)" },
-      { x: 0, y: 4, blur: 12, spread: -2, color: "oklch(0.215 0.008 270 / 10%)" },
+      { x: 0, y: 0, blur: 0, spread: 1, color: `oklch(0.215 0.008 ${hue.neutral} / 7%)` },
+      { x: 0, y: 4, blur: 12, spread: -2, color: `oklch(0.215 0.008 ${hue.neutral} / 10%)` },
     ],
     overlay: [
-      { x: 0, y: 0, blur: 0, spread: 1, color: "oklch(0.215 0.008 270 / 7%)" },
-      { x: 0, y: 16, blur: 40, spread: -8, color: "oklch(0.215 0.008 270 / 22%)" },
+      { x: 0, y: 0, blur: 0, spread: 1, color: `oklch(0.215 0.008 ${hue.neutral} / 7%)` },
+      { x: 0, y: 16, blur: 40, spread: -8, color: `oklch(0.215 0.008 ${hue.neutral} / 22%)` },
     ],
   },
   dark: {

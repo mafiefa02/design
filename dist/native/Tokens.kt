@@ -48,77 +48,77 @@ data class DsColors(
 )
 
 val LightColors = DsColors(
-    background = Color(0xFFFCFDFF),
-    foreground = Color(0xFF18191C),
+    background = Color(0xFFFBFDFF),
+    foreground = Color(0xFF181A1C),
     card = Color(0xFFFFFFFF),
-    cardForeground = Color(0xFF18191C),
+    cardForeground = Color(0xFF181A1C),
     popover = Color(0xFFFFFFFF),
-    popoverForeground = Color(0xFF18191C),
-    primary = Color(0xFF4C56D3),
+    popoverForeground = Color(0xFF181A1C),
+    primary = Color(0xFF0065CC),
     primaryForeground = Color(0xFFFCFCFC),
-    secondary = Color(0xFFF1F3F6),
-    secondaryForeground = Color(0xFF18191C),
-    muted = Color(0xFFF1F3F6),
-    mutedForeground = Color(0xFF5E6066),
-    faint = Color(0xFF7E8086),
-    accent = Color(0xFFECEDF1),
-    accentForeground = Color(0xFF18191C),
+    secondary = Color(0xFFF0F3F6),
+    secondaryForeground = Color(0xFF181A1C),
+    muted = Color(0xFFF0F3F6),
+    mutedForeground = Color(0xFF5D6166),
+    faint = Color(0xFF7C8186),
+    accent = Color(0xFFEBEDF0),
+    accentForeground = Color(0xFF181A1C),
     destructive = Color(0xFFBE222A),
     success = Color(0xFF007440),
     warning = Color(0xFF825601),
     border = Color(0xFFDEE0E3),
     input = Color(0xFFD3D5D8),
-    ring = Color(0xFF4C56D3),
-    chart1 = Color(0xFF4C56D3),
+    ring = Color(0xFF0065CC),
+    chart1 = Color(0xFF0065CC),
     chart2 = Color(0xFF00B0A2),
     chart3 = Color(0xFFE4A339),
     chart4 = Color(0xFFC65CBF),
     chart5 = Color(0xFF54A859),
-    sidebar = Color(0xFFF8F9FD),
-    sidebarForeground = Color(0xFF18191C),
-    sidebarPrimary = Color(0xFF4C56D3),
+    sidebar = Color(0xFFF7F9FC),
+    sidebarForeground = Color(0xFF181A1C),
+    sidebarPrimary = Color(0xFF0065CC),
     sidebarPrimaryForeground = Color(0xFFFCFCFC),
-    sidebarAccent = Color(0xFFECEDF1),
-    sidebarAccentForeground = Color(0xFF18191C),
+    sidebarAccent = Color(0xFFEBEDF0),
+    sidebarAccentForeground = Color(0xFF181A1C),
     sidebarBorder = Color(0xFFDEE0E3),
-    sidebarRing = Color(0xFF4C56D3),
+    sidebarRing = Color(0xFF0065CC),
 )
 
 val DarkColors = DsColors(
     background = Color(0xFF090A0C),
-    foreground = Color(0xFFF2F3F7),
+    foreground = Color(0xFFF1F4F7),
     card = Color(0xFF101113),
-    cardForeground = Color(0xFFF2F3F7),
+    cardForeground = Color(0xFFF1F4F7),
     popover = Color(0xFF17181B),
-    popoverForeground = Color(0xFFF2F3F7),
-    primary = Color(0xFF5766D3),
+    popoverForeground = Color(0xFFF1F4F7),
+    primary = Color(0xFF2171D2),
     primaryForeground = Color(0xFFFCFCFC),
     secondary = Color(0xFF17181B),
-    secondaryForeground = Color(0xFFF2F3F7),
+    secondaryForeground = Color(0xFFF1F4F7),
     muted = Color(0xFF17181B),
-    mutedForeground = Color(0xFFA7A9B0),
-    faint = Color(0xFF72747B),
-    accent = Color(0xFF1F2022),
-    accentForeground = Color(0xFFF2F3F7),
+    mutedForeground = Color(0xFFA5AAB0),
+    faint = Color(0xFF71757A),
+    accent = Color(0xFF1E2022),
+    accentForeground = Color(0xFFF1F4F7),
     destructive = Color(0xFFD85C56),
     success = Color(0xFF5BC184),
     warning = Color(0xFFD29F53),
-    border = Color(0xFF2E2F32),
-    input = Color(0xFF3B3C3E),
-    ring = Color(0xFF5766D3),
-    chart1 = Color(0xFF5766D3),
+    border = Color(0xFF2D2F32),
+    input = Color(0xFF3A3C3E),
+    ring = Color(0xFF2171D2),
+    chart1 = Color(0xFF2171D2),
     chart2 = Color(0xFF00B0A2),
     chart3 = Color(0xFFE4A339),
     chart4 = Color(0xFFC65CBF),
     chart5 = Color(0xFF54A859),
     sidebar = Color(0xFF101113),
-    sidebarForeground = Color(0xFFF2F3F7),
-    sidebarPrimary = Color(0xFF5766D3),
+    sidebarForeground = Color(0xFFF1F4F7),
+    sidebarPrimary = Color(0xFF2171D2),
     sidebarPrimaryForeground = Color(0xFFFCFCFC),
-    sidebarAccent = Color(0xFF1F2022),
-    sidebarAccentForeground = Color(0xFFF2F3F7),
-    sidebarBorder = Color(0xFF2E2F32),
-    sidebarRing = Color(0xFF5766D3),
+    sidebarAccent = Color(0xFF1E2022),
+    sidebarAccentForeground = Color(0xFFF1F4F7),
+    sidebarBorder = Color(0xFF2D2F32),
+    sidebarRing = Color(0xFF2171D2),
 )
 
 @Composable
@@ -162,11 +162,11 @@ object DsControl {
 }
 
 object DsRadius {
-    val sm = 4.dp
-    val md = 6.dp
-    val lg = 8.dp
-    val xl = 10.dp
-    val x2xl = 14.dp
+    val sm = 6.dp
+    val md = 8.dp
+    val lg = 10.dp
+    val xl = 12.dp
+    val x2xl = 16.dp
     val full = 9999.dp
 }
 

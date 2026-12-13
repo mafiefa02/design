@@ -7,6 +7,8 @@ Two kinds of entries:
 - **Rules** come from Afief. Each has a reason and a dated comment with his words. Add one only through `/learn-taste` and his approval.
 - **Specs** are the system's current defaults (sizes, steps, anatomy). They hold until he corrects one; then the correction becomes a rule.
 
+A why marked *(inferred)* is our reading of his correction, not his words. If he says otherwise, fix it.
+
 The feel: Linear's calm, dense precision, with Emil Kowalski's motion. Quiet surfaces, one accent, fast feedback, nothing decorative.
 
 ## Stack
@@ -30,9 +32,14 @@ The feel: Linear's calm, dense precision, with Emil Kowalski's motion. Quiet sur
   | 5 | Selected | 11 | Secondary text |
   | 6 | Separator | 12 | Primary text |
 
+- **Rule. The accent is our own blue, not Linear's indigo.** `hue.accent` 256 is a clear cobalt; Linear sits near 275, which reads violet. Grays lean to the same hue. Why: the system should feel like Afief's, not a copy.
+  <!-- 2026-12-13: "adjust the primary color so it does not feel 1:1 to Linear, I still like blue tho" -->
 - **Spec. One accent.** `hue.accent` in `tokens.ts` re-brands everything. Fill exactly one primary action per view with `bg-primary`; every other button stays neutral.
 - **Spec. Text has three levels.** `text-foreground` for content, `text-muted-foreground` for secondary, `text-faint` for metadata and hints (3:1 minimum, so never for anything a person must read to act).
 - **Spec. Status colors are text, not fills.** `text-destructive`, `text-success`, `text-warning`, always with an icon or word, never color alone. A destructive action is red text on a neutral button. A solid red fill is only for the final confirm in a dialog, and only in light mode (white on dark-mode red is 3.66:1).
+- **Rule. Light and dark ship together, and "System" follows the device live.** Listen for `prefers-color-scheme` changes; don't read it only on load. Offer a light / dark / system switch.
+  Why *(inferred)*: a "System" setting that ignores the device is broken.
+  <!-- 2026-09-28 (news site): "I set the theme to 'System' … then set my device's theme to light mode but the site's theme does not change." -->
 - **Spec. No raw colors.** No hex, `rgb()`, or palette classes like `bg-blue-500`. `pnpm check` flags them.
 - **Spec. Both themes always.** Every screen works in light and dark. The generator refuses to build if any text pair drops below its contrast minimum.
 
@@ -52,6 +59,18 @@ The feel: Linear's calm, dense precision, with Emil Kowalski's motion. Quiet sur
   | `text-2xl` | 24 / 32 | Page titles |
   | `text-3xl`–`5xl` | 32 / 48 / 64 | Marketing only |
 
+- **Rule. Long-form text breathes.** Slides, documents, reports and article bodies use line-height 1.5 or more, with clear margins around text blocks. App UI keeps its tight scale above.
+  Why: "it feels too cramped."
+  <!-- 2026-10-15 (slides and a document): "Try to have some more whitespace to give our slides breathing room, increase the line height too" · "Increase the line height a little bit, it feels too cramped." -->
+- **Rule. No decorative prefixes or eyebrows.** No `$` or `>` before headings, no kicker text above a badge or title, no caption row over a chart. Make the label itself stronger, and give the freed room to the content.
+  Why: "so we could make the map and graph bigger."
+  <!-- 2026-12-06 (portfolio): "remove the dollar sign before every section, and… make the section label more prominent." · 2026-10-11 (slides): "remove the row … eyebrows so we could make the map and graph bigger" -->
+- **Rule. Charts are big, and their labels are readable.** Axis labels and ticks are never smaller than body text at the size the chart is shown. Put series in one chart only when they don't crowd each other; otherwise split them.
+  Why: "the texts and labels are too small", "it's too crowded".
+  <!-- 2026-11-05 (report): "Dude, the texts and labels are too small." · 2026-10-11 (slides): "the probability density is better split, it's too crowded… if merged" -->
+- **Rule. Math is typeset** with KaTeX or LaTeX, never plain text like `x^2`. `pnpm check` warns on plain math in Markdown.
+  Why: plain formulas look "so plain".
+  <!-- 2026-12-06 (portfolio): "I don't like how the formula is so plain. Maybe use LaTeX to render it?" -->
 - **Spec.** Numbers that change or line up use `tabular-nums`. Headings `text-wrap: balance`; paragraphs `text-wrap: pretty`. Sentence case everywhere.
 
 ## Spacing & layout
@@ -59,6 +78,21 @@ The feel: Linear's calm, dense precision, with Emil Kowalski's motion. Quiet sur
 - **Rule. Dense, with no decorative card or pill chrome.** Group with space and alignment, not boxes. Use a hairline (`border-border`) only to separate regions such as sidebar from content or rows in a table.
   Why: information should be dense; chrome adds weight without adding meaning.
   <!-- 2026-12-13, from his CLAUDE.md: "Information should be dense with no decorative card/pill chrome." -->
+- **Rule. No dead space.** An empty region gets real content, or its container shrinks. Hero sections stay short and their visual stays large. Thumbnails and media never pad out space. Dense and roomy work together: roomy inside a block of text, tight and full between blocks.
+  Why: layouts that "look empty" waste the screen. *(inferred: the dense-vs-roomy balance.)*
+  <!-- 2026-12-01 (slides): "The right side of the cover looks empty" · 2026-10-11 (slides): "it could have more contents since there are lots of free spaces" · 2026-12-06 (portfolio): "the hero is quite long, even the pendulum feels small" -->
+- **Rule. Columns stay even.** Side-by-side columns keep equal height and alignment at every width. One long item must not stretch one column: move it, truncate it, or let it span both.
+  Why: one long item "makes the two column layout uneven."
+  <!-- 2026-11-25 (dashboard): "I don't like how the thing thats filling up disks makes the two column layout uneven on phone." -->
+- **Rule. Filters sit in one row,** which scrolls sideways on phones. Never stack them.
+  Why: a stack is "taking lots of vertical space".
+  <!-- 2026-09-28 (news site): "I dont like how its taking lots of vertical space by stacking them like that." -->
+- **Rule. Header controls never wrap to a second row.** Use short labels, icon-only toggles for secondary settings (theme), and sideways scroll for many tabs. Check it at 320px wide.
+  Why: "not let those buttons wrap making a new row on small screen."
+  <!-- 2026-10-28 (school site): "switch to icons only for the dark/light mode switcher. My goal is to not let those buttons wrap making a new row on small screen." -->
+- **Rule. On narrow screens the hero image sits above the hero text,** not squeezed beside it or pushed below.
+  Why *(inferred)*: the image is what draws people in, so it leads.
+  <!-- 2026-09-28 (news site): "The image should wrap above the hero text." -->
 - **Spec. 4px grid** (Tailwind's default spacing). Inside a control: 4–8px. Between related items: 8–12px. Between groups: 24px. Between page sections: 40–48px.
 - **Spec. App shell.** Sidebar 232px with `bg-sidebar`. Page header 44px tall with a bottom hairline. Reading content max 880px; tables and boards go full width.
 - **Spec. Rows.** List rows 32–36px. Table cells `py-2`, numeric columns right-aligned and tabular.
@@ -68,7 +102,24 @@ The feel: Linear's calm, dense precision, with Emil Kowalski's motion. Quiet sur
 - **Spec. Flat by default.** Page, sidebar, and content sit on `background` or `sidebar` with no shadow.
 - **Spec. Raised surfaces float.** Menus, popovers, selects, toasts: `bg-popover shadow-raised`, no solid border (the shadow carries a hairline ring). Dialogs and sheets: `shadow-overlay`. Light mode lifts with soft shadow; dark mode lifts with a lighter surface, a hairline, and a 1px top highlight, because soft shadows vanish on dark grounds.
 - **Spec. Inputs keep a real border** (`border-input`), since their edge has to be visible.
-- **Spec. Radii nest exactly:** outer = inner + padding. `sm` 4, `md` 6 (controls, menu items), `lg` 8 (cards, panels), `xl` 10 (menus and popovers with 4px padding), `2xl` 14 (dialogs).
+- **Rule. Toasts match the theme.** In light mode a toast is light (or frosted glass on native), never a dark slab.
+  Why *(inferred)*: a dark toast breaks the light surface.
+  <!-- 2026-10-19 (mobile app): "The toast shouldnt also be dark mode" · picked the glass toast -->
+- **Rule. Sheets are the platform's own, opaque, and fit their content.** Use the native bottom sheet, a solid surface (not glass), sized to what it holds.
+  Why *(inferred)*: side and bottom gaps looked unintended and not native.
+  <!-- 2026-10-19 (mobile app): "Is this sheet having gaps on the side and at the bottom… Is it using the native component?" · "do white and size the sheet to its content" -->
+- **Rule. Product screens carry no decoration.** No illustrations, stock-like photos or ambient animation on sign-in, tools or settings. Fix empty space with layout instead (see "No dead space").
+  Why *(inferred)*: they felt out of place, and he went back to the plain option.
+  <!-- 2026-10-17 (web app): "Can we add illustrations/animations in the middle to fill up the space?" → "Okay, maybe not animations." → "I dont like any of them … lean to the initial no image/illustration option" -->
+- **Rule. Personal and showcase sites may have personality:** color, illustration, playful micro-interactions built with Emil's skills. This includes this design system's own site. Product UI stays restrained.
+  Why: he asked for it on his portfolio.
+  <!-- 2026-12-06 (portfolio): "let's give it some more personalities: colors, illustrations, fun micro-interactions (with emil's skills)" -->
+- **Rule. Don't restyle borders as a side fix.** If a border or field outline seems to need a change (say, for contrast), raise it on its own. If he says no, the current style stays.
+  Why *(inferred)*: the darker borders looked heavy.
+  <!-- 2026-11-24 (admin app): "Leave the borders alone, I don't like the change." -->
+- **Rule. Rounded, but not pill-shaped.** Controls use `md` 8px: softer than Linear's 6px, still a rectangle. Why: Afief wants the buttons rounder; full pills read as decoration.
+  <!-- 2026-12-13: "Make our buttons rounder" -->
+- **Spec. Radii nest exactly:** outer = inner + padding. `sm` 6, `md` 8 (controls, menu items), `lg` 10 (cards, panels), `xl` 12 (menus and popovers with 4px padding), `2xl` 16 (dialogs). The rule matters for tight containers (padding of 8px or less); with roomier padding, like a dialog's 20px, the gap is wide enough that the curves don't need to match.
 
 ## Components
 
@@ -77,6 +128,21 @@ Anatomy for the pieces every app uses.
 - **Rule. Controls meet the iOS and Android touch targets on touch screens.** Size every control with `h-control-sm`, `h-control` or `h-control-lg`, never a fixed `h-7`. With a mouse they are 24 / 28 / 32px; on a touch screen they become 36 / 44 / 48px, which is iOS's 44pt control. Anything that still draws under 48px on touch (icon buttons, compact controls, checkboxes) also gets `hit`, which grows its hit area to Android's 48dp without changing its look. `hit` uses `::after`, so it doesn't work on native checkboxes, under `overflow-hidden`, or on elements that already use `::after`; wrap those in a `hit` element instead. Native apps use `DS.Control` / `DsControl` and `minTarget` (44pt iOS, 48dp Android).
   Why: desktop-sized controls are too small for fingers and miss the platform touch-target guidance.
   <!-- 2026-12-13: "I feel like those buttons are too small and does not meet the recommended iOS and Android touch targets." -->
+- **Rule. Selected tabs show the accent on icon and label, with no pill behind them.** A floating tab bar may be frosted glass. Android matches the iOS feel.
+  Why *(inferred)*: the pill is extra chrome; the accent color is enough.
+  <!-- 2026-10-19 (mobile app): "Lets change the tab bar to feel liquid glass like… Android needs to feel similar." · "blue only no pill and glass toast" -->
+- **Rule. Sheet actions sit at the very bottom of the sheet,** under the content.
+  Why *(inferred)*: actions stay in the same place in every sheet, within thumb reach.
+  <!-- 2026-10-17 (web app): "For sheets, I think we need the convention that action buttons goes to the very bottom of the sheets." -->
+- **Rule. No navigation when there is one destination.** No header nav, no hamburger menu for a single page.
+  Why *(inferred)*: a menu with one item is chrome.
+  <!-- 2026-10-28 (school site): "remove the navigation header … since the umbrella page has no other page than 'Beranda'. We should remove the mobile menu too." -->
+- **Rule. A new variant copies the existing anatomy.** A new badge, chip or row matches the existing one's size, padding, radius and type, with no extra parts.
+  Why: a new badge "looks very off from the pre-existing badge design".
+  <!-- 2026-09-28 (news site): "The current ownerKey badge looks very off from the pre-existing badge design, can we make them the same?" -->
+- **Rule. A data visual matches what the number means.** Places go on a map; a physical setting is shown as that thing. Never a bar or dot plot that encodes nothing.
+  Why: "I don't think that makes sense."
+  <!-- 2026-12-06 (portfolio): "What is that progress bar representing my sens? I don't think that makes sense" · "Dots with distances for cities? … Wouldn't it be better to overlay maps" -->
 
 | Component | Anatomy |
 | --- | --- |
@@ -95,8 +161,15 @@ Anatomy for the pieces every app uses.
 ## Motion
 
 - **Rule. Motion follows Emil Kowalski's approach.** Use his skills: `emil-design-eng` for taste, `animate` to build, `choreograph` for groups, `gestures` for drag, `animation-performance` for jank. After motion work, ask Afief to run `/review-animations`.
+  Don't mix in other motion skills that cover the same ground.
   Why: it's the motion style Afief likes and trusts.
-  <!-- 2026-12-13: "I really like Emil Kowalski's styles" -->
+  <!-- 2026-12-13: "I really like Emil Kowalski's styles" · 2026-11-18: "we'll just use Emil's skills for animations-related skills" -->
+- **Rule. Loading never shifts the layout.** Every async screen has a skeleton shaped like the final layout. A background refresh shows a small "updating" cue, and a failure shows "failed" with a retry over the cached data. Pulse, shimmer and spinners are allowed.
+  Why: "minimizing layout shifts."
+  <!-- 2026-11-25 (dashboard): "Let's add a proper loading screen with skeletons, minimizing layout shifts." · 2026-10-22: "add some sort of indicators or text when its fetching the latest data (and some indicator when it failed)" -->
+- **Rule. A sheet that can grow expands to full screen as you scroll up,** in one continuous motion, with no jump or extra tap.
+  Why *(inferred)*: the expansion should feel physical.
+  <!-- 2026-10-20 (mobile app): "when they scroll up on the sheet, it should switch smoothly to full screen" -->
 - **Spec. Decide in order.** (1) Should it animate at all? Things used 100+ times a day and anything started from the keyboard do not animate. (2) What is it for: spatial sense, state, feedback, or avoiding a jarring jump? "It looks cool" is not a reason on a frequent surface. (3) Easing. (4) Duration.
 - **Spec. Easing:** `--ease-out` for anything entering, exiting, or pressed; `--ease-in-out` for things moving on screen; `--ease-drawer` for sheets. Never `ease-in`, never `linear` outside progress and marquees.
 - **Spec. Duration:** press 120ms, menus and tooltips 160ms, dialogs 200ms, sheets 300ms. Nothing in product UI goes slower. Exits are faster than enters (`--duration-exit` 120ms).
@@ -108,6 +181,15 @@ Anatomy for the pieces every app uses.
 ## Interaction
 
 - **Spec.** Everything pressable has press feedback (`press`). Hover styles only on devices that hover (Tailwind 4's `hover:` already does this). Set `-webkit-tap-highlight-color: transparent` on controls that draw their own pressed state.
+- **Rule. Pressed means darker.** A pressed surface darkens (plus `press` scale on web). On Android, use the same darken instead of the Material ripple.
+  Why *(inferred)*: it matches iOS and is calmer.
+  <!-- 2026-11-18 (mobile app): "Press effects: The darken" -->
+- **Rule. One control, one job.** A filter chip only filters. Going somewhere else gets its own button, not an icon added to the chip.
+  Why *(inferred)*: a chip that does two things surprises people when they tap it.
+  <!-- 2026-09-28 (news site): "The affordance to go to the school's listing page should be its own button." -->
+- **Rule. Draggable things own the pointer.** While dragging, block text selection (`select-none`) and claim touch with `touch-action: none` plus pointer capture, so the page doesn't scroll under the finger. `pnpm check` flags pointer-move code with no `touch-action`.
+  Why: selecting text while dragging "is distracting", and on phones the page scrolled instead.
+  <!-- 2026-12-06 (portfolio): "Interacting with the pendulum on the desktop selects texts, and it's distracting. It's also very hard to interact with the pendulum from mobile since it also scrolls the page." -->
 - **Spec.** Scrollable overlays set `overscroll-behavior: contain`.
 - **Spec. Touch basics are in the base styles:** no tap flash, `touch-action: manipulation` (no double-tap delay), and no text selection on a long-pressed control. Content text stays selectable.
 - **Spec. Mobile pages** use `viewport-fit=cover` with `env(safe-area-inset-*)` padding on fixed bars and sheets, `100dvh` for app shells, `100svh` for heroes, one `theme-color` per color scheme, and never `user-scalable=no`.
@@ -116,9 +198,21 @@ Anatomy for the pieces every app uses.
 
 ## Copy
 
-- **Rule. Short.** Cut every word the reader doesn't need. Buttons are a verb plus an object at most ("Create issue", "Save").
+- **Rule. Short.** Every sentence earns its place; cut what the reader doesn't need. Buttons are one or two words ("Save", "Create issue"). A slide holds one idea; detail such as UI screens goes to an appendix.
   Why: Afief hates long and unnecessary copy; people scan.
-  <!-- 2026-12-13, from his CLAUDE.md: "I hate long and unnecessary copy, keep it short when designing UIs." -->
+  <!-- 2026-12-13, from his CLAUDE.md: "I hate long and unnecessary copy, keep it short when designing UIs." · 2026-10-15 (document): "Don't overstate things, there are lots of sentences you wrote that the reader does not need." -->
+- **Rule. Short titles.** Headings and section titles are about 2–5 words, with simple sentences under them.
+  Why *(inferred)*: long titles are hard to scan.
+  <!-- 2026-10-15 (slides and a document): "Avoid long heading/section titles, simplify your words" -->
+- **Rule. The reader's words, never internal codes.** Don't show IDs, codes or shorthand ("a1, a2"); write "Task 1, Task 2". Link to a thing instead of describing it.
+  Why: "They don't know about a1, a2, a3."
+  <!-- 2026-10-15 (document): "They don't know about a1, a2, a3. Use plain words such as Tugas 1, Tugas 2…" -->
+- **Rule. State facts plainly.** No swagger or self-praise in personal or marketing copy, and no client names.
+  Why: boastful lines sound "cringe".
+  <!-- 2026-12-06 (portfolio): "I don't like the part '…, and I'm the one who signs off.' as it sounds cringe." -->
+- **Rule. Match depth to the reader.** For non-technical readers, name features at the headline level only, with no implementation detail.
+  Why: "it'll be my lecturer that's reading it."
+  <!-- 2026-11-09 (report): "I want it to be non-technical since it'll be my lecturer that's reading it… only want the big-feature name mentioned" -->
 - **Spec.** Sentence case. Plain words, no jargon. Errors say what happened and how to fix it, next to where it broke. Settings describe what turning them on does.
 
 ## Accessibility
@@ -132,14 +226,26 @@ Anatomy for the pieces every app uses.
 
 ## Process
 
-- **Rule. Mock before building.** For any non-trivial UI, layout, or copy change, build 2–3 distinct mocks with the `mock` skill and stop until Afief picks one.
-  Why: he picks the direction; real components get edited once.
-  <!-- 2026-12-13, from his CLAUDE.md: "use the mock skill and stop until I pick a mock" -->
-- **Rule. Stress-test big UI changes with `/break-ui` before reporting back.**
+- **Rule. Mock before building.** For any non-trivial UI, layout, or copy change, build 2–3 mocks with the `mock` skill and stop until Afief picks one. Mocks are HTML pages made from the app's real components and tokens, not design-tool drawings.
+  Why: he picks the direction; real components get edited once. Design-tool output looked wrong to him.
+  <!-- 2026-12-13, from his CLAUDE.md: "use the mock skill and stop until I pick a mock" · 2026-11-05: "I hate how `openpencil` looks, could we change it back to using HTML with real used components?" -->
+- **Rule. Options are different directions,** in structure or style, not tints of one idea. If he rejects them all, offer clearly different named directions, or go back to the simplest plain version.
+  Why *(inferred)*: near-identical options don't help him choose.
+  <!-- 2026-11-24 (admin app): "I want to compare between the styles you proposed (Classic admin, Linear style, Notion style, and this CRM style)" · 2026-10-17: "I dont like any of them" -->
+- **Rule. Show flows as screens, covering every state.** Explain a flow with mocks in order, not prose, including loading, empty, error and success.
+  Why: "so I could understand better."
+  <!-- 2026-10-20 (mobile app): "make sure to mock every state" · 2026-11-28: "Give me the full flow, with screen captures/mocks, so I could understand better." -->
+- **Rule. Mocks use real data** in the app's real shape. No lorem ipsum, no grey boxes.
+  Why *(inferred)*: real data shows real fit and overflow.
+  <!-- 2026-11-28: "It'd be better if we use real data" -->
+- **Rule. Never ship the default AI look.** Start from a named reference: these tokens, his skills, a brand guide, or a template he gave.
+  Why: it "looks very 'Claude'ish".
+  <!-- 2026-10-15 (slides): "Your slide template looks very 'Claude'ish" -->
+- **Rule. Stress-test big UI changes with `/break-ui` (and `nudge`) before reporting back,** and fix every finding first.
   Why: worst-case data finds the layouts that break.
-  <!-- 2026-12-13, from his CLAUDE.md: "After any big UI change, run /break-ui on it before reporting back." -->
-- **Rule. Follow the `better-*` skills** for layout, type, color, copy, accessibility and surfaces; Emil's skills for motion.
+  <!-- 2026-12-13, from his CLAUDE.md: "After any big UI change, run /break-ui on it before reporting back." · 2026-12-06: "check your work with break-ui and nudge skill, fix all the findings" -->
+- **Rule. Follow the `better-*` skills** for layout, type, color, copy, accessibility and surfaces; Emil's skills for motion. Apply them yourself while building; they are not an extra review step for Afief.
   Why: they hold the exact values he trusts, so agents don't fall back on their own defaults.
-  <!-- 2026-12-13, from his CLAUDE.md: "Follow the guides in the better-* skills" -->
+  <!-- 2026-12-13, from his CLAUDE.md: "Follow the guides in the better-* skills" · 2026-11-20: "I think I just want to use the principles stated in `better-*` skills" -->
 - **Spec.** Run `node <design-repo>/scripts/check.ts <src>` before you finish. Fix every hit, or mark the line `/* design-ok: <reason> */`.
 - **Spec.** When Afief corrects a design, run `/learn-taste` at the end of the session and add the approved rules here.

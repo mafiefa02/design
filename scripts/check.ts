@@ -5,7 +5,8 @@ import { extname, join, relative, resolve } from "node:path";
 
 // A per-line check is a pattern. A check that needs context across lines reads the
 // whole file and returns the 0-based line indexes it flags.
-type Check = { id: string; why: string; exts: string[] } & ({ line: RegExp } | { file: (text: string) => number[] });
+// A `warn` check prints but doesn't fail the run, for patterns with real false positives.
+type Check = { id: string; why: string; exts: string[]; warn?: true } & ({ line: RegExp } | { file: (text: string) => number[] });
 
 const web = [".css", ".scss", ".tsx", ".jsx", ".ts", ".js", ".vue", ".svelte", ".html"];
 const slowMs = String.raw`(30[1-9]|3[1-9]\d|[4-9]\d\d|\d{4,})ms`;
@@ -90,6 +91,28 @@ const checks: Check[] = [
     why: "Hover transforms fire on tap. Wrap them in @media (hover: hover) and (pointer: fine).",
     exts: [".css", ".scss"],
   },
+  {
+    id: "drag-without-touch-action",
+    // Pointer capture, or down + move together, means dragging; move alone is often a hover effect.
+    file: (text) =>
+      !(/setPointerCapture/.test(text) || (/onPointerDown|["']pointerdown["']/.test(text) && /onPointerMove|["']pointermove["']/.test(text))) ||
+      /touch-action:\s*(none|pan-)|\btouch-(none|pan-[xy])\b|touchAction:\s*["'](none|pan-)/.test(text)
+        ? []
+        : text.split("\n").flatMap((l, i) => (/onPointer(Down|Move)|["']pointer(down|move)["']|setPointerCapture/.test(l) ? [i] : [])),
+    why: "Dragged elements set touch-action: none (and select-none), or the page scrolls and text selects under the finger.",
+    exts: web,
+  },
+  {
+    id: "plain-math",
+    warn: true,
+    file: (text) => {
+      // Code, links and $…$ math are fine, so blank them before matching.
+      const masked = text.replace(/https?:\/\/\S+|```[\s\S]*?```|`[^`\n]*`|\$\$[\s\S]*?\$\$|\$[^$\n]+\$/g, (m) => m.replace(/[^\n]/g, " "));
+      return masked.split("\n").flatMap((l, i) => (/[\w)\]]\^[\d({a-z]|(?<![\w\\])[a-zA-Z]_[\d{]/.test(l) ? [i] : []));
+    },
+    why: "Typeset math with KaTeX or LaTeX ($x^2$), not plain text.",
+    exts: [".md", ".mdx"],
+  },
 ];
 
 const args = process.argv.slice(2);
@@ -114,6 +137,7 @@ function* walk(path: string): Generator<string> {
 
 const roots = args.filter((a) => !a.startsWith("--"));
 let found = 0;
+let warned = 0;
 for (const root of roots.length ? roots : ["."]) {
   for (const file of walk(resolve(root))) {
     const active = checks.filter((c) => c.exts.includes(extname(file)));
@@ -124,8 +148,9 @@ for (const root of roots.length ? roots : ["."]) {
       const hits = "line" in c ? lines.flatMap((l, i) => (c.line.test(l) ? [i] : [])) : c.file(text);
       for (const i of hits) {
         if (allow.test(lines[i])) continue;
-        found++;
-        console.log(`${relative(".", file)}:${i + 1}  ${c.id}  ${c.why}\n    ${lines[i].trim().slice(0, 140)}`);
+        if (c.warn) warned++;
+        else found++;
+        console.log(`${relative(".", file)}:${i + 1}  ${c.id}${c.warn ? " (warning)" : ""}  ${c.why}\n    ${lines[i].trim().slice(0, 140)}`);
       }
     }
   }
@@ -135,4 +160,4 @@ if (found) {
   console.log(`\n${found} issue${found === 1 ? "" : "s"}. Fix them, or end the line with \`/* design-ok: <reason> */\`.`);
   process.exit(1);
 }
-console.log("No design issues found.");
+console.log(warned ? `${warned} warning${warned === 1 ? "" : "s"}, no blocking issues.` : "No design issues found.");
