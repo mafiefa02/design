@@ -1,9 +1,8 @@
 #!/usr/bin/env node
-// `design fonts [preset]`: installs a preset's font packages and writes the app's fonts.css.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 
 type Face = { family: string; pkg: string };
 type Tokens = {
@@ -19,9 +18,17 @@ const marker = "Written by `design fonts";
 const args = process.argv.slice(2);
 const flag = (name: string) => args.includes(`--${name}`);
 const option = (name: string) => {
+  const inline = args.find((a) => a.startsWith(`--${name}=`));
+  if (inline) return inline.slice(name.length + 3);
   const i = args.indexOf(`--${name}`);
   return i === -1 ? undefined : args[i + 1];
 };
+const known = ["--out", "--no-install", "--force"];
+const unknown = args.find((a) => a.startsWith("--") && !known.includes(a.split("=")[0]));
+if (unknown) {
+  console.error(`Unknown option ${unknown}.`);
+  process.exit(1);
+}
 const name = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--out");
 const out = resolve(option("out") ?? "src/styles/fonts.css");
 
@@ -47,10 +54,11 @@ if (previous !== undefined && !previous.includes(marker) && !flag("force")) {
 const pkgs = [...new Set([preset.body.pkg, preset.heading.pkg, tokens.font.monoPkg])];
 
 if (!flag("no-install")) {
-  const pm = existsSync("pnpm-lock.yaml") ? "pnpm" : existsSync("bun.lock") || existsSync("bun.lockb") ? "bun" : existsSync("yarn.lock") ? "yarn" : "npm";
+  const pm = packageManager();
   const cmd = [pm === "npm" ? "install" : "add", ...pkgs];
   try {
-    execFileSync(pm, cmd, { stdio: "inherit" });
+    // On Windows the package managers are .cmd wrappers, which only start through a shell.
+    execFileSync(pm, cmd, { stdio: "inherit", shell: process.platform === "win32" });
   } catch {
     console.error(`\nInstalling the fonts failed. Run \`${pm} ${cmd.join(" ")}\` yourself, then rerun with --no-install.`);
     process.exit(1);
@@ -68,4 +76,16 @@ console.log(`\nWrote ${out} (${preset.label}).`);
 
 const unused = [...(previous ?? "").matchAll(/@import "(@fontsource[^"]+)"/g)].map((m) => m[1]).filter((p) => !pkgs.includes(p));
 if (unused.length) console.log(`No longer used: ${unused.join(", ")}. Remove them if nothing else imports them.`);
-if (previous === undefined) console.log(`Import it in your global CSS, after "@afiefabd/design/tailwind.css".`);
+if (previous === undefined) console.log(`Import it in your global CSS after "@afiefabd/design/tailwind.css", by its path from there (${relative(process.cwd(), out)} from here).`);
+
+function packageManager(): string {
+  // Set by `pnpm exec`, `npx`, `yarn` and `bunx`, and right even inside a workspace package.
+  const agent = process.env.npm_config_user_agent?.split("/")[0];
+  if (agent && ["pnpm", "npm", "yarn", "bun"].includes(agent)) return agent;
+  for (let dir = process.cwd(); ; dir = dirname(dir)) {
+    if (existsSync(join(dir, "pnpm-lock.yaml"))) return "pnpm";
+    if (existsSync(join(dir, "bun.lock")) || existsSync(join(dir, "bun.lockb"))) return "bun";
+    if (existsSync(join(dir, "yarn.lock"))) return "yarn";
+    if (existsSync(join(dir, "package-lock.json")) || dirname(dir) === dir) return "npm";
+  }
+}

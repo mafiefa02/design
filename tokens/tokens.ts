@@ -132,11 +132,7 @@ export const contrastPairs: [fg: ColorToken, bg: ColorToken, min: number][] = [
   ["ring", "background", 3],
 ];
 
-// A preset is a whole type voice: body font for text and controls, heading font for
-// page and section titles (20px and up). Weights and tracking travel with the font
-// because each family looks right at different values.
-// Tracking is added to the type scale's own tracking: `body` on sizes up to `lg`,
-// `heading` on `xl` and up.
+// Weights and tracking travel with the font because each family looks right at different values.
 type Face = { family: string; pkg: string };
 export type FontPreset = {
   label: string;

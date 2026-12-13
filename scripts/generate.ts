@@ -56,8 +56,6 @@ const touchVars: Rules = {
   },
 };
 
-// Everything a font preset changes. The default preset is baked into tokens.css;
-// dist/fonts/<name>.css overrides these same variables.
 const fontVars = (name: t.FontPresetName): Record<string, string> => {
   const { body, heading } = t.fontPresets[name];
   return {
@@ -215,7 +213,6 @@ const headingStyle: Rules = {
   "font-size-adjust": "none",
 };
 
-// For a title that isn't an h1/h2, or to opt a big number into the heading face.
 const typeUtils: Rules = { "@utility heading": headingStyle };
 
 const base: Rules = {
@@ -245,7 +242,8 @@ const base: Rules = {
       "line-height": "var(--text-sm--line-height)",
       "letter-spacing": "var(--text-sm--letter-spacing)",
     },
-    ":is(h1, h2)": headingStyle,
+    // shadcn renders dialog and sheet titles as h2; those carry data-slot and stay in the body font.
+    ":is(h1, h2):not([data-slot])": { ...headingStyle, "letter-spacing": "var(--heading-tracking)" },
     ":is(h1, h2, h3, h4)": { "text-wrap": "balance" },
     p: { "text-wrap": "pretty" },
     ".tabular, td, time": { "font-variant-numeric": "tabular-nums" },
@@ -264,7 +262,7 @@ function toCss(rules: Rules, plain: boolean, indent = ""): string {
 }
 
 out("dist/motion.css", `/* Generated from tokens/tokens.ts. Do not edit. */\n${toCss(motion, true)}\n`);
-out("dist/base.css", `/* Generated from tokens/tokens.ts. Do not edit. */\n${toCss(base, true)}\n${toCss(typeUtils, true)}\n`);
+out("dist/base.css", `/* Generated from tokens/tokens.ts. Do not edit. */\n${toCss(base, true)}\n${toCss({ "@layer utilities": typeUtils }, true)}\n`);
 
 // ---- Tailwind v4 + shadcn ---------------------------------------------------
 

@@ -31,10 +31,11 @@
     line-height: var(--text-sm--line-height);
     letter-spacing: var(--text-sm--letter-spacing);
   }
-  :is(h1, h2) {
+  :is(h1, h2):not([data-slot]) {
     font-family: var(--font-heading);
     font-weight: var(--heading-weight);
     font-size-adjust: none;
+    letter-spacing: var(--heading-tracking);
   }
   :is(h1, h2, h3, h4) {
     text-wrap: balance;
@@ -50,8 +51,10 @@
     outline-offset: 1px;
   }
 }
-.heading {
-  font-family: var(--font-heading);
-  font-weight: var(--heading-weight);
-  font-size-adjust: none;
+@layer utilities {
+  .heading {
+    font-family: var(--font-heading);
+    font-weight: var(--heading-weight);
+    font-size-adjust: none;
+  }
 }

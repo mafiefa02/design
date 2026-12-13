@@ -54,7 +54,7 @@ const checks: Check[] = [
   },
   {
     id: "raw-font-family",
-    line: /font-family:\s*(?!var\(|inherit\b|unset\b|initial\b)\S|fontFamily:\s*["'`]|\bfont-\[['"]/,
+    line: /font-family:\s*(?!var\(|inherit\b|unset\b|initial\b)\S|fontFamily:\s*["'`](?!var\()|\bfont-\[(?!var\(|\d)|(?<![\w-])font:\s*[^;{}]*\d(px|rem|em|%)(\/\S+)?\s+(?!var\()["'A-Za-z]/,
     why: "Fonts come from the preset (`design fonts <preset>`). Use font-sans, font-mono or `heading`.",
     exts: web,
   },

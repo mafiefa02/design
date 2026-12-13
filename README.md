@@ -15,10 +15,10 @@ Afief's design system for web and native apps: Linear's calm density, Emil Kowal
 
 ```sh
 pnpm add @afiefabd/design
-pnpm exec design fonts jakarta   # or bricolage, calm; no name lists them
+pnpm exec design fonts jakarta --out src/styles/fonts.css   # or bricolage, calm; no name lists them
 ```
 
-`design fonts` installs the preset's fonts and writes `src/styles/fonts.css`. Run it again to switch.
+`design fonts` installs the preset's fonts and writes `fonts.css`; put it next to your global CSS. Run it again to switch.
 
 ```css
 @import "tailwindcss";
@@ -27,7 +27,9 @@ pnpm exec design fonts jakarta   # or bricolage, calm; no name lists them
 @import "./fonts.css";
 ```
 
-Lint the app with `pnpm exec design check src`. Agents read `node_modules/@afiefabd/design/DESIGN.md`.
+Lint the app with `pnpm exec design check src`.
+
+Upgrading from 0.1: the default font is now Plus Jakarta Sans. Run `design fonts jakarta` and remove the Inter import. Agents read `node_modules/@afiefabd/design/DESIGN.md`.
 
 ## Work on it
 
