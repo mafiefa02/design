@@ -4,85 +4,107 @@
 export const themes = ["light", "dark"] as const;
 export type Theme = (typeof themes)[number];
 
-// Color names match shadcn/ui's variables so shadcn components work untouched.
+// ---- Color ------------------------------------------------------------------
+//
+// Two tiers. Ramps are primitives: 12 steps per hue, Radix-style, where each step
+// has a job (1 page, 2 subtle surface, 3 control, 4 hover, 5 selected, 6 separator,
+// 7 border, 8 strong border / focus, 9 solid fill, 10 fill hover, 11 secondary
+// text, 12 primary text). Semantic tokens point at a step and are the only tier
+// components use. Change `hue.accent` and the whole system re-brands.
+
+export const hue = { neutral: 270, accent: 274, danger: 25, warning: 75, success: 155 };
+export type Ramp = keyof typeof hue;
+export const steps = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+export type Step = (typeof steps)[number];
+
+// OKLCH lightness per step. Finer at the light end; dark mode is its own scale, not a mirror.
+const lightness: Record<Theme, number[]> = {
+  light: [0.993, 0.982, 0.963, 0.946, 0.929, 0.906, 0.872, 0.8, 0.52, 0.47, 0.49, 0.215],
+  dark: [0.145, 0.172, 0.2, 0.226, 0.252, 0.285, 0.335, 0.42, 0.555, 0.63, 0.735, 0.965],
+};
+
+// Vividness peaks at the solid step and fades at both ends. Dark mode runs calmer.
+const vivid = [0.006, 0.014, 0.03, 0.045, 0.06, 0.075, 0.095, 0.125, 0.19, 0.18, 0.15, 0.05];
+const chroma = (ramp: Ramp, theme: Theme, i: number) => {
+  if (ramp === "neutral") return i >= 8 && i <= 10 ? 0.01 : 0.005;
+  const scale = (theme === "dark" ? 0.88 : 1) * (ramp === "warning" ? 0.85 : 1);
+  return vivid[i] * scale;
+};
+
+// Warning's solid step sits lighter: amber at L 0.52 turns brown.
+const stepLightness = (ramp: Ramp, theme: Theme, i: number) =>
+  ramp === "warning" && theme === "light" && (i === 8 || i === 9) ? 0.72 + (i - 8) * -0.04 : lightness[theme][i];
+
+export const ramps = Object.fromEntries(
+  themes.map((theme) => [
+    theme,
+    Object.fromEntries(
+      (Object.keys(hue) as Ramp[]).map((ramp) => [
+        ramp,
+        steps.map((_, i) => `oklch(${stepLightness(ramp, theme, i)} ${+chroma(ramp, theme, i).toFixed(3)} ${hue[ramp]})`),
+      ]),
+    ),
+  ]),
+) as Record<Theme, Record<Ramp, string[]>>;
+
+type Ref = `${Ramp}-${Step}` | `oklch(${string})`;
+
+// Names match shadcn/ui's variables so shadcn components work untouched.
 // `faint`, `success` and `warning` are ours.
-const light = {
-  background: "oklch(0.992 0.001 270)",
-  foreground: "oklch(0.215 0.008 270)",
-  card: "oklch(1 0 0)",
-  "card-foreground": "oklch(0.215 0.008 270)",
-  popover: "oklch(1 0 0)",
-  "popover-foreground": "oklch(0.215 0.008 270)",
-  primary: "oklch(0.52 0.19 274)",
-  "primary-foreground": "oklch(0.99 0 0)",
-  secondary: "oklch(0.962 0.003 270)",
-  "secondary-foreground": "oklch(0.215 0.008 270)",
-  muted: "oklch(0.962 0.003 270)",
-  "muted-foreground": "oklch(0.49 0.012 270)",
-  faint: "oklch(0.62 0.01 270)",
-  accent: "oklch(0.955 0.004 270)",
-  "accent-foreground": "oklch(0.215 0.008 270)",
-  destructive: "oklch(0.56 0.21 25)",
-  success: "oklch(0.56 0.14 155)",
-  warning: "oklch(0.64 0.15 70)",
-  border: "oklch(0.915 0.004 270)",
-  input: "oklch(0.885 0.005 270)",
-  ring: "oklch(0.62 0.16 274)",
-  "chart-1": "oklch(0.58 0.17 274)",
-  "chart-2": "oklch(0.64 0.13 185)",
-  "chart-3": "oklch(0.7 0.15 75)",
-  "chart-4": "oklch(0.6 0.19 330)",
-  "chart-5": "oklch(0.62 0.15 145)",
-  sidebar: "oklch(0.978 0.002 270)",
-  "sidebar-foreground": "oklch(0.215 0.008 270)",
-  "sidebar-primary": "oklch(0.52 0.19 274)",
-  "sidebar-primary-foreground": "oklch(0.99 0 0)",
-  "sidebar-accent": "oklch(0.945 0.004 270)",
-  "sidebar-accent-foreground": "oklch(0.215 0.008 270)",
-  "sidebar-border": "oklch(0.915 0.004 270)",
-  "sidebar-ring": "oklch(0.62 0.16 274)",
+const semantic = (theme: Theme) =>
+  ({
+    background: "neutral-1",
+    foreground: "neutral-12",
+    card: theme === "light" ? "oklch(1 0 0)" : "neutral-2",
+    "card-foreground": "neutral-12",
+    popover: theme === "light" ? "oklch(1 0 0)" : "neutral-3",
+    "popover-foreground": "neutral-12",
+    primary: "accent-9",
+    "primary-foreground": "oklch(0.99 0 0)",
+    secondary: "neutral-3",
+    "secondary-foreground": "neutral-12",
+    muted: "neutral-3",
+    "muted-foreground": "neutral-11",
+    faint: theme === "light" ? "oklch(0.6 0.01 270)" : "oklch(0.56 0.01 270)",
+    accent: "neutral-4",
+    "accent-foreground": "neutral-12",
+    destructive: theme === "light" ? "danger-9" : "danger-10",
+    success: "success-11",
+    warning: "warning-11",
+    border: "neutral-6",
+    input: "neutral-7",
+    ring: "accent-9",
+    "chart-1": "accent-9",
+    "chart-2": "oklch(0.68 0.12 185)",
+    "chart-3": "oklch(0.76 0.14 75)",
+    "chart-4": "oklch(0.64 0.18 330)",
+    "chart-5": "oklch(0.66 0.14 145)",
+    sidebar: "neutral-2",
+    "sidebar-foreground": "neutral-12",
+    "sidebar-primary": "accent-9",
+    "sidebar-primary-foreground": "oklch(0.99 0 0)",
+    "sidebar-accent": "neutral-4",
+    "sidebar-accent-foreground": "neutral-12",
+    "sidebar-border": "neutral-6",
+    "sidebar-ring": "accent-9",
+  }) satisfies Record<string, Ref>;
+
+export type ColorToken = keyof ReturnType<typeof semantic>;
+
+export const colorRefs: Record<Theme, Record<ColorToken, Ref>> = { light: semantic("light"), dark: semantic("dark") };
+
+export const resolve = (theme: Theme, ref: Ref): string => {
+  if (ref.startsWith("oklch(")) return ref;
+  const [ramp, step] = ref.split("-") as [Ramp, string];
+  return ramps[theme][ramp][Number(step) - 1];
 };
 
-export type ColorToken = keyof typeof light;
-
-const dark: Record<ColorToken, string> = {
-  background: "oklch(0.145 0.004 270)",
-  foreground: "oklch(0.965 0.002 270)",
-  card: "oklch(0.18 0.005 270)",
-  "card-foreground": "oklch(0.965 0.002 270)",
-  popover: "oklch(0.2 0.006 270)",
-  "popover-foreground": "oklch(0.965 0.002 270)",
-  primary: "oklch(0.555 0.18 274)",
-  "primary-foreground": "oklch(0.99 0 0)",
-  secondary: "oklch(0.235 0.006 270)",
-  "secondary-foreground": "oklch(0.965 0.002 270)",
-  muted: "oklch(0.235 0.006 270)",
-  "muted-foreground": "oklch(0.71 0.01 270)",
-  faint: "oklch(0.56 0.01 270)",
-  accent: "oklch(0.25 0.007 270)",
-  "accent-foreground": "oklch(0.965 0.002 270)",
-  destructive: "oklch(0.66 0.19 25)",
-  success: "oklch(0.72 0.14 155)",
-  warning: "oklch(0.8 0.14 75)",
-  border: "oklch(1 0 0 / 8%)",
-  input: "oklch(1 0 0 / 12%)",
-  ring: "oklch(0.68 0.15 274)",
-  "chart-1": "oklch(0.66 0.16 274)",
-  "chart-2": "oklch(0.72 0.12 185)",
-  "chart-3": "oklch(0.8 0.14 75)",
-  "chart-4": "oklch(0.7 0.17 330)",
-  "chart-5": "oklch(0.72 0.14 145)",
-  sidebar: "oklch(0.165 0.005 270)",
-  "sidebar-foreground": "oklch(0.965 0.002 270)",
-  "sidebar-primary": "oklch(0.555 0.18 274)",
-  "sidebar-primary-foreground": "oklch(0.99 0 0)",
-  "sidebar-accent": "oklch(0.235 0.006 270)",
-  "sidebar-accent-foreground": "oklch(0.965 0.002 270)",
-  "sidebar-border": "oklch(1 0 0 / 6%)",
-  "sidebar-ring": "oklch(0.68 0.15 274)",
-};
-
-export const color: Record<Theme, Record<ColorToken, string>> = { light, dark };
+export const color = Object.fromEntries(
+  themes.map((theme) => [
+    theme,
+    Object.fromEntries(Object.entries(colorRefs[theme]).map(([k, ref]) => [k, resolve(theme, ref)])),
+  ]),
+) as Record<Theme, Record<ColorToken, string>>;
 
 // Text that must stay readable on its background. The generator fails if any
 // pair drops below its minimum WCAG contrast in either theme.
@@ -90,11 +112,17 @@ export const contrastPairs: [fg: ColorToken, bg: ColorToken, min: number][] = [
   ["foreground", "background", 7],
   ["muted-foreground", "background", 4.5],
   ["muted-foreground", "card", 4.5],
+  ["muted-foreground", "accent", 4.5],
   ["faint", "background", 3],
   ["primary-foreground", "primary", 4.5],
   ["popover-foreground", "popover", 7],
   ["accent-foreground", "accent", 7],
   ["sidebar-foreground", "sidebar", 7],
+  ["destructive", "background", 4.5],
+  ["destructive", "secondary", 4.5],
+  ["success", "background", 4.5],
+  ["warning", "background", 4.5],
+  ["ring", "background", 3],
 ];
 
 export const font = {
@@ -123,9 +151,9 @@ export const text: Record<string, [size: number, leading: number, tracking: numb
 export const spacingUnit = 4;
 export const spacing = [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24];
 
-// Base radius. shadcn derives sm…4xl from it on the web.
-export const radius = 8;
-export const radii = { xs: 4, sm: 6, md: 8, lg: 10, xl: 14, full: 9999 };
+// Fixed steps instead of shadcn's multiples of one base, so nesting stays exact:
+// a 6px item inside a menu with 4px padding needs a 10px menu (6 + 4).
+export const radii = { sm: 4, md: 6, lg: 8, xl: 10, "2xl": 14, full: 9999 };
 
 type ShadowLayer = { x: number; y: number; blur: number; spread: number; color: string; inset?: boolean };
 

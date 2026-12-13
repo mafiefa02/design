@@ -1,4 +1,10 @@
 /* Generated from tokens/tokens.ts. Do not edit. */
+.shadow-raised {
+  box-shadow: var(--shadow-raised);
+}
+.shadow-overlay {
+  box-shadow: var(--shadow-overlay);
+}
 .press {
   transition: transform var(--duration-press) var(--ease-out);
   &:active:not(:disabled, [aria-disabled='true']) {

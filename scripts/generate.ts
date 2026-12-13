@@ -33,17 +33,18 @@ const shadowCss = (layers: (typeof t.shadow)["light"]["raised"]) =>
     .join(", ");
 const camel = (s: string) => s.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
 
-for (const theme of t.themes) {
-  for (const [fg, bg, min] of t.contrastPairs) {
+const failures = t.themes.flatMap((theme) =>
+  t.contrastPairs.flatMap(([fg, bg, min]) => {
     const ratio = wcagContrast(parseColor(t.color[theme][fg]), parseColor(t.color[theme][bg]));
-    if (ratio < min) throw new Error(`${theme}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1, needs ${min}:1`);
-  }
-}
+    return ratio < min ? [`${theme}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1, needs ${min}:1`] : [];
+  }),
+);
+if (failures.length) throw new Error(`Contrast too low:\n  ${failures.join("\n  ")}`);
 
 // ---- CSS variables ----------------------------------------------------------
 
 const shared: Record<string, string> = {
-  radius: rem(t.radius),
+  radius: rem(t.radii.lg),
   "font-sans": t.font.sans,
   "font-mono": t.font.mono,
   ...Object.fromEntries(Object.entries(t.ease).map(([k, v]) => [`ease-${k}`, bezier(v)])),
@@ -52,8 +53,15 @@ const shared: Record<string, string> = {
   "enter-scale": String(t.enterScale),
 };
 
+const refVar = (ref: string) => (ref.startsWith("oklch(") ? ref : `var(--${ref})`);
+const rampVars = (theme: t.Theme) =>
+  Object.fromEntries(
+    (Object.keys(t.hue) as t.Ramp[]).flatMap((ramp) => t.ramps[theme][ramp].map((v, i) => [`${ramp}-${i + 1}`, v])),
+  );
+
 const themed = (theme: t.Theme): Record<string, string> => ({
-  ...t.color[theme],
+  ...rampVars(theme),
+  ...Object.fromEntries(Object.entries(t.colorRefs[theme]).map(([k, ref]) => [k, refVar(ref)])),
   "shadow-raised": shadowCss(t.shadow[theme].raised),
   "shadow-overlay": shadowCss(t.shadow[theme].overlay),
 });
@@ -85,6 +93,9 @@ type Rules = { [selector: string]: Rules | string };
 
 const enterFrom = { opacity: "0", transform: "scale(var(--enter-scale))" };
 const motion: Rules = {
+  // Shadows differ per theme, so they're utilities over the variables, not theme keys.
+  "@utility shadow-raised": { "box-shadow": "var(--shadow-raised)" },
+  "@utility shadow-overlay": { "box-shadow": "var(--shadow-overlay)" },
   "@utility press": {
     transition: "transform var(--duration-press) var(--ease-out)",
     "&:active:not(:disabled, [aria-disabled='true'])": { transform: "scale(var(--press-scale))" },
@@ -143,29 +154,29 @@ out("dist/motion.css", `/* Generated from tokens/tokens.ts. Do not edit. */\n${t
 
 const themeInline: Record<string, string> = {
   ...Object.fromEntries((Object.keys(t.color.light) as t.ColorToken[]).map((k) => [`color-${k}`, `var(--${k})`])),
-  "radius-sm": "calc(var(--radius) * 0.6)",
-  "radius-md": "calc(var(--radius) * 0.8)",
-  "radius-lg": "var(--radius)",
-  "radius-xl": "calc(var(--radius) * 1.4)",
-  "radius-2xl": "calc(var(--radius) * 1.8)",
-  "font-sans": "var(--font-sans)",
-  "font-mono": "var(--font-mono)",
-  "shadow-raised": "var(--shadow-raised)",
-  "shadow-overlay": "var(--shadow-overlay)",
-  ...Object.fromEntries(Object.keys(t.ease).map((k) => [`ease-${k}`, `var(--ease-${k})`])),
 };
 
 // Static values (not var()) so Tailwind can read them at build time.
+// A theme key may never point at a variable of its own name (`--ease-out: var(--ease-out)`
+// is a cycle and silently breaks the utility), so shared values are written out here.
 const themeStatic: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(t.radii).map(([k, v]) => [`radius-${k}`, v === 9999 ? "9999px" : rem(v)])),
+  "font-sans": t.font.sans,
+  "font-mono": t.font.mono,
+  ...Object.fromEntries(Object.entries(t.ease).map(([k, v]) => [`ease-${k}`, bezier(v)])),
   ...Object.fromEntries(Object.entries(t.weight).map(([k, v]) => [`font-weight-${k}`, String(v)])),
   ...Object.fromEntries(
     Object.entries(t.text).flatMap(([k, [size, leading, tracking]]) => [
       [`text-${k}`, rem(size)],
-      [`text-${k}--line-height`, rem(leading)],
+      [`text-${k}--line-height`, String(+(leading / size).toFixed(3))],
       [`text-${k}--letter-spacing`, `${tracking}em`],
     ]),
   ),
 };
+
+for (const [k, v] of Object.entries({ ...themeInline, ...themeStatic })) {
+  if (v === `var(--${k})`) throw new Error(`Theme key --${k} points at itself`);
+}
 
 out(
   "dist/tailwind.css",
@@ -285,7 +296,7 @@ ${t.spacing.map((s) => `    static let s${s} = CGFloat(${s * t.spacingUnit})`).j
   }
 
   enum Radius {
-${Object.entries(t.radii).map(([k, v]) => `    static let ${k} = CGFloat(${v})`).join("\n")}
+${Object.entries(t.radii).map(([k, v]) => `    static let ${camel(k.replace(/^(\d)/, "x$1"))} = CGFloat(${v})`).join("\n")}
   }
 
   enum Motion {
@@ -338,7 +349,7 @@ ${t.spacing.map((s) => `    val s${s} = ${s * t.spacingUnit}.dp`).join("\n")}
 }
 
 object DsRadius {
-${Object.entries(t.radii).map(([k, v]) => `    val ${k} = ${v}.dp`).join("\n")}
+${Object.entries(t.radii).map(([k, v]) => `    val ${camel(k.replace(/^(\d)/, "x$1"))} = ${v}.dp`).join("\n")}
 }
 
 object DsMotion {
