@@ -68,6 +68,7 @@ const fontVars = (name: t.FontPresetName): Record<string, string> => {
     "heading-weight": String(heading.weight),
     "font-tracking": `${body.tracking}em`,
     "heading-tracking": `${heading.tracking}em`,
+    "font-size-adjust": body.xHeight === t.font.xHeight ? "none" : String(t.font.xHeight),
   };
 };
 
@@ -241,7 +242,7 @@ const base: Rules = {
     "*": { "border-color": "var(--border)" },
     html: {
       "font-family": "var(--font-sans)",
-      "font-size-adjust": String(t.font.xHeight),
+      "font-size-adjust": "var(--font-size-adjust)",
       "-webkit-font-smoothing": "antialiased",
       "-webkit-tap-highlight-color": "transparent",
       "-webkit-text-size-adjust": "100%",
