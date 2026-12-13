@@ -1,0 +1,19 @@
+{
+  "name": "@afief/design",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Afief's design system: tokens, rules, and agent skill for web and native apps.",
+  "scripts": {
+    "tokens": "node scripts/generate.ts",
+    "check": "node scripts/check.ts",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/culori": "^4.0.0",
+    "@types/node": "^24.0.0",
+    "culori": "^4.0.1",
+    "typescript": "^5.9.0"
+  },
+  "packageManager": "pnpm@12.14.0"
+}

@@ -1,0 +1,271 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "afief",
+  "homepage": "https://design.afiefabd.com",
+  "items": [
+    {
+      "name": "afief",
+      "type": "registry:style",
+      "title": "Afief design system",
+      "description": "Tokens, type scale and Emil-style motion utilities.",
+      "dependencies": [
+        "@fontsource-variable/inter",
+        "@fontsource-variable/jetbrains-mono"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-background": "var(--background)",
+          "color-foreground": "var(--foreground)",
+          "color-card": "var(--card)",
+          "color-card-foreground": "var(--card-foreground)",
+          "color-popover": "var(--popover)",
+          "color-popover-foreground": "var(--popover-foreground)",
+          "color-primary": "var(--primary)",
+          "color-primary-foreground": "var(--primary-foreground)",
+          "color-secondary": "var(--secondary)",
+          "color-secondary-foreground": "var(--secondary-foreground)",
+          "color-muted": "var(--muted)",
+          "color-muted-foreground": "var(--muted-foreground)",
+          "color-faint": "var(--faint)",
+          "color-accent": "var(--accent)",
+          "color-accent-foreground": "var(--accent-foreground)",
+          "color-destructive": "var(--destructive)",
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)",
+          "color-border": "var(--border)",
+          "color-input": "var(--input)",
+          "color-ring": "var(--ring)",
+          "color-chart-1": "var(--chart-1)",
+          "color-chart-2": "var(--chart-2)",
+          "color-chart-3": "var(--chart-3)",
+          "color-chart-4": "var(--chart-4)",
+          "color-chart-5": "var(--chart-5)",
+          "color-sidebar": "var(--sidebar)",
+          "color-sidebar-foreground": "var(--sidebar-foreground)",
+          "color-sidebar-primary": "var(--sidebar-primary)",
+          "color-sidebar-primary-foreground": "var(--sidebar-primary-foreground)",
+          "color-sidebar-accent": "var(--sidebar-accent)",
+          "color-sidebar-accent-foreground": "var(--sidebar-accent-foreground)",
+          "color-sidebar-border": "var(--sidebar-border)",
+          "color-sidebar-ring": "var(--sidebar-ring)",
+          "radius-sm": "calc(var(--radius) * 0.6)",
+          "radius-md": "calc(var(--radius) * 0.8)",
+          "radius-lg": "var(--radius)",
+          "radius-xl": "calc(var(--radius) * 1.4)",
+          "radius-2xl": "calc(var(--radius) * 1.8)",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "font-mono": "\"JetBrains Mono Variable\", \"JetBrains Mono\", ui-monospace, monospace",
+          "shadow-raised": "var(--shadow-raised)",
+          "shadow-overlay": "var(--shadow-overlay)",
+          "ease-out": "cubic-bezier(0.23, 1, 0.32, 1)",
+          "ease-in-out": "cubic-bezier(0.77, 0, 0.175, 1)",
+          "ease-drawer": "cubic-bezier(0.32, 0.72, 0, 1)",
+          "font-weight-regular": "400",
+          "font-weight-medium": "510",
+          "font-weight-semibold": "590",
+          "font-weight-bold": "680",
+          "text-2xs": "0.6875rem",
+          "text-2xs--line-height": "1rem",
+          "text-2xs--letter-spacing": "0.01em",
+          "text-xs": "0.75rem",
+          "text-xs--line-height": "1rem",
+          "text-xs--letter-spacing": "0em",
+          "text-sm": "0.8125rem",
+          "text-sm--line-height": "1.25rem",
+          "text-sm--letter-spacing": "0em",
+          "text-base": "0.875rem",
+          "text-base--line-height": "1.375rem",
+          "text-base--letter-spacing": "-0.003em",
+          "text-lg": "1rem",
+          "text-lg--line-height": "1.5rem",
+          "text-lg--letter-spacing": "-0.006em",
+          "text-xl": "1.25rem",
+          "text-xl--line-height": "1.75rem",
+          "text-xl--letter-spacing": "-0.012em",
+          "text-2xl": "1.5rem",
+          "text-2xl--line-height": "2rem",
+          "text-2xl--letter-spacing": "-0.016em",
+          "text-3xl": "2rem",
+          "text-3xl--line-height": "2.5rem",
+          "text-3xl--letter-spacing": "-0.02em",
+          "text-4xl": "3rem",
+          "text-4xl--line-height": "3.25rem",
+          "text-4xl--letter-spacing": "-0.024em",
+          "text-5xl": "4rem",
+          "text-5xl--line-height": "4.25rem",
+          "text-5xl--letter-spacing": "-0.028em",
+          "radius": "0.5rem",
+          "duration-press": "120ms",
+          "duration-exit": "120ms",
+          "duration-fast": "160ms",
+          "duration-base": "200ms",
+          "duration-slow": "300ms",
+          "press-scale": "0.97",
+          "enter-scale": "0.96"
+        },
+        "light": {
+          "background": "oklch(0.992 0.001 270)",
+          "foreground": "oklch(0.215 0.008 270)",
+          "card": "oklch(1 0 0)",
+          "card-foreground": "oklch(0.215 0.008 270)",
+          "popover": "oklch(1 0 0)",
+          "popover-foreground": "oklch(0.215 0.008 270)",
+          "primary": "oklch(0.52 0.19 274)",
+          "primary-foreground": "oklch(0.99 0 0)",
+          "secondary": "oklch(0.962 0.003 270)",
+          "secondary-foreground": "oklch(0.215 0.008 270)",
+          "muted": "oklch(0.962 0.003 270)",
+          "muted-foreground": "oklch(0.49 0.012 270)",
+          "faint": "oklch(0.62 0.01 270)",
+          "accent": "oklch(0.955 0.004 270)",
+          "accent-foreground": "oklch(0.215 0.008 270)",
+          "destructive": "oklch(0.56 0.21 25)",
+          "success": "oklch(0.56 0.14 155)",
+          "warning": "oklch(0.64 0.15 70)",
+          "border": "oklch(0.915 0.004 270)",
+          "input": "oklch(0.885 0.005 270)",
+          "ring": "oklch(0.62 0.16 274)",
+          "chart-1": "oklch(0.58 0.17 274)",
+          "chart-2": "oklch(0.64 0.13 185)",
+          "chart-3": "oklch(0.7 0.15 75)",
+          "chart-4": "oklch(0.6 0.19 330)",
+          "chart-5": "oklch(0.62 0.15 145)",
+          "sidebar": "oklch(0.978 0.002 270)",
+          "sidebar-foreground": "oklch(0.215 0.008 270)",
+          "sidebar-primary": "oklch(0.52 0.19 274)",
+          "sidebar-primary-foreground": "oklch(0.99 0 0)",
+          "sidebar-accent": "oklch(0.945 0.004 270)",
+          "sidebar-accent-foreground": "oklch(0.215 0.008 270)",
+          "sidebar-border": "oklch(0.915 0.004 270)",
+          "sidebar-ring": "oklch(0.62 0.16 274)",
+          "shadow-raised": "0px 0px 0px 1px oklch(0.215 0.008 270 / 7%), 0px 4px 12px -2px oklch(0.215 0.008 270 / 10%)",
+          "shadow-overlay": "0px 0px 0px 1px oklch(0.215 0.008 270 / 7%), 0px 16px 40px -8px oklch(0.215 0.008 270 / 22%)"
+        },
+        "dark": {
+          "background": "oklch(0.145 0.004 270)",
+          "foreground": "oklch(0.965 0.002 270)",
+          "card": "oklch(0.18 0.005 270)",
+          "card-foreground": "oklch(0.965 0.002 270)",
+          "popover": "oklch(0.2 0.006 270)",
+          "popover-foreground": "oklch(0.965 0.002 270)",
+          "primary": "oklch(0.555 0.18 274)",
+          "primary-foreground": "oklch(0.99 0 0)",
+          "secondary": "oklch(0.235 0.006 270)",
+          "secondary-foreground": "oklch(0.965 0.002 270)",
+          "muted": "oklch(0.235 0.006 270)",
+          "muted-foreground": "oklch(0.71 0.01 270)",
+          "faint": "oklch(0.56 0.01 270)",
+          "accent": "oklch(0.25 0.007 270)",
+          "accent-foreground": "oklch(0.965 0.002 270)",
+          "destructive": "oklch(0.66 0.19 25)",
+          "success": "oklch(0.72 0.14 155)",
+          "warning": "oklch(0.8 0.14 75)",
+          "border": "oklch(1 0 0 / 8%)",
+          "input": "oklch(1 0 0 / 12%)",
+          "ring": "oklch(0.68 0.15 274)",
+          "chart-1": "oklch(0.66 0.16 274)",
+          "chart-2": "oklch(0.72 0.12 185)",
+          "chart-3": "oklch(0.8 0.14 75)",
+          "chart-4": "oklch(0.7 0.17 330)",
+          "chart-5": "oklch(0.72 0.14 145)",
+          "sidebar": "oklch(0.165 0.005 270)",
+          "sidebar-foreground": "oklch(0.965 0.002 270)",
+          "sidebar-primary": "oklch(0.555 0.18 274)",
+          "sidebar-primary-foreground": "oklch(0.99 0 0)",
+          "sidebar-accent": "oklch(0.235 0.006 270)",
+          "sidebar-accent-foreground": "oklch(0.965 0.002 270)",
+          "sidebar-border": "oklch(1 0 0 / 6%)",
+          "sidebar-ring": "oklch(0.68 0.15 274)",
+          "shadow-raised": "inset 0px 1px 0px 0px oklch(1 0 0 / 5%), 0px 0px 0px 1px oklch(1 0 0 / 9%), 0px 8px 24px -4px oklch(0 0 0 / 50%)",
+          "shadow-overlay": "inset 0px 1px 0px 0px oklch(1 0 0 / 6%), 0px 0px 0px 1px oklch(1 0 0 / 10%), 0px 24px 64px -12px oklch(0 0 0 / 70%)"
+        }
+      },
+      "css": {
+        "@utility press": {
+          "transition": "transform var(--duration-press) var(--ease-out)",
+          "&:active:not(:disabled, [aria-disabled='true'])": {
+            "transform": "scale(var(--press-scale))"
+          }
+        },
+        "@utility pop": {
+          "transform-origin": "var(--transform-origin, var(--radix-popper-transform-origin, var(--radix-dropdown-menu-content-transform-origin, center)))",
+          "transition": "opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out)",
+          "&[data-starting-style], &[data-ending-style]": {
+            "opacity": "0",
+            "transform": "scale(var(--enter-scale))"
+          },
+          "&[data-ending-style]": {
+            "transition-duration": "var(--duration-exit)"
+          },
+          "&[data-instant]": {
+            "transition-duration": "0ms"
+          },
+          "&[data-state='open']": {
+            "@starting-style": {
+              "opacity": "0",
+              "transform": "scale(var(--enter-scale))"
+            }
+          },
+          "&[data-state='closed']": {
+            "animation": "ds-pop-out var(--duration-exit) var(--ease-out) forwards"
+          }
+        },
+        "@utility dialog": {
+          "transition": "opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out)",
+          "&[data-starting-style], &[data-ending-style]": {
+            "opacity": "0",
+            "transform": "scale(var(--enter-scale))"
+          },
+          "&[data-ending-style]": {
+            "transition-duration": "var(--duration-fast)"
+          },
+          "&[data-state='open']": {
+            "@starting-style": {
+              "opacity": "0",
+              "transform": "scale(var(--enter-scale))"
+            }
+          },
+          "&[data-state='closed']": {
+            "animation": "ds-pop-out var(--duration-fast) var(--ease-out) forwards"
+          }
+        },
+        "@utility sheet": {
+          "transition": "transform var(--duration-slow) var(--ease-drawer)",
+          "&[data-starting-style], &[data-ending-style]": {
+            "transform": "translateY(100%)"
+          },
+          "&[data-state='open']": {
+            "@starting-style": {
+              "transform": "translateY(100%)"
+            }
+          }
+        },
+        "@utility fade": {
+          "transition": "opacity var(--duration-fast) var(--ease-out)",
+          "&[data-starting-style], &[data-ending-style]": {
+            "opacity": "0"
+          },
+          "&[data-state='open']": {
+            "@starting-style": {
+              "opacity": "0"
+            }
+          }
+        },
+        "@keyframes ds-pop-out": {
+          "to": {
+            "opacity": "0",
+            "transform": "scale(var(--enter-scale))"
+          }
+        },
+        "@media (prefers-reduced-motion: reduce)": {
+          ".press:active, .pop, .dialog, .sheet": {
+            "transform": "none !important"
+          },
+          ".pop[data-state='closed'], .dialog[data-state='closed']": {
+            "animation": "none"
+          }
+        }
+      }
+    }
+  ]
+}
