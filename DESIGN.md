@@ -35,8 +35,8 @@ The feel: Linear's calm, dense precision, with Emil Kowalski's motion. Quiet sur
 - **Rule. The default accent is our own blue, not Linear's indigo.** `ink` (hue 256) is a clear cobalt; Linear sits near 275, which reads violet. Grays lean to the same hue. Why: the system should feel like Afief's, not a copy.
   <!-- 2026-12-13: "adjust the primary color so it does not feel 1:1 to Linear, I still like blue tho" -->
 - **Rule. Apps may offer accent themes: `ink`, `kopi`, `sambal`, `jett`.** Set `data-accent="<name>"` on `<html>` (or on any element, for a preview swatch); no attribute means `ink`. Offer them next to the light / dark / system switch, each as a swatch with its name. Grays never change with the accent. New accents go in `accentPresets` in `tokens.ts`; the generator darkens a fill until white text passes 4.5:1, and fails the build if any text pair fails for any accent.
-  Why *(inferred)*: visitors pick a color they like, and the page stays one system.
-  <!-- 2026-12-13 (portfolio): "Keep the theme selector" · asked "Make accent themes a design-system rule?": "Yes" -->
+  Why: visitors pick a color they like, and the page stays one system.
+  <!-- 2026-12-13 (portfolio): "Keep the theme selector" · asked "Make accent themes a design-system rule?": "Yes" · reason confirmed: "Yes for everything" -->
 - **Spec. Sambal is red, so red never means danger by color alone.** Destructive actions keep their word or icon (see status colors below), which is what tells them apart from a Sambal primary button.
 - **Spec. One accent per view.** Fill exactly one primary action per view with `bg-primary`, hover `bg-primary-hover`; every other button stays neutral.
 - **Spec. Accent as text is `text-accent-text`,** for links, selected tabs and small accent labels. `text-primary` is a fill color and reads too dim on the dark page; `pnpm check` flags it.
