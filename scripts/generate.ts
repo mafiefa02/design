@@ -41,8 +41,11 @@ if (failures.length) throw new Error(`Contrast too low:\n  ${failures.join("\n  
 
 type Rules = { [selector: string]: Rules | string };
 
-const controlVars = (pointer: keyof typeof t.control) =>
-  Object.fromEntries(Object.entries(t.control[pointer]).map(([k, v]) => [`control-${k}`, `${v}px`]));
+const controlVars = (pointer: keyof typeof t.control): Record<string, string> =>
+  Object.fromEntries([
+    ...Object.entries(t.control[pointer]).map(([k, v]) => [`control-${k}`, `${v}px`]),
+    ["control-text", rem(t.controlText[pointer])],
+  ]);
 // Unlayered, so it beats Tailwind utilities (an input's `text-sm` would bring iOS zoom back),
 // and `:root:root` so it wins over a plain `:root` wherever the shadcn CLI places it.
 const touchVars: Rules = {
@@ -68,6 +71,7 @@ const typeVars = (): Record<string, string> => ({
 const shared: Record<string, string> = {
   ...controlVars("fine"),
   "min-target": `${t.minTarget.web}px`,
+  "control-leading": String(t.controlText.leading),
   radius: rem(t.radii.lg),
   ...Object.fromEntries(Object.entries(t.radii).map(([k, v]) => [`radius-${k}`, v === 9999 ? "9999px" : rem(v)])),
   "font-sans": t.font.sans,
@@ -245,6 +249,12 @@ const themeInline: Record<string, string> = {
   "spacing-control": "var(--control-md)",
   "spacing-control-lg": "var(--control-lg)",
   "spacing-control-row": "var(--control-row)",
+  "spacing-control-field": "var(--control-field)",
+  "spacing-control-item": "var(--control-item)",
+  "spacing-control-pad": "var(--control-pad)",
+  "spacing-control-pad-icon": "var(--control-pad-icon)",
+  "text-control": "var(--control-text)",
+  "text-control--line-height": "var(--control-leading)",
   "spacing-target": "var(--min-target)",
   ...Object.fromEntries((Object.keys(t.color.light) as t.ColorToken[]).map((k) => [`color-${k}`, `var(--${k})`])),
 };
@@ -374,9 +384,10 @@ ${Object.entries(t.text)
 ${t.spacing.map((s) => `    static let s${s} = CGFloat(${s * t.spacingUnit})`).join("\n")}
   }
 
-  /// Native apps are always touch, so they use the touch control heights.
+  /// Native apps are always touch, so they use the touch sizes. Controls under minTarget need .dsHitTarget().
   enum Control {
-${Object.entries(t.control.coarse).map(([k, v]) => `    static let ${k} = CGFloat(${v})`).join("\n")}
+${Object.entries(t.control.coarse).map(([k, v]) => `    static let ${camel(k)} = CGFloat(${v})`).join("\n")}
+    static let text = CGFloat(${t.controlText.coarse})
     static let minTarget = CGFloat(${t.minTarget.ios})
   }
 
@@ -390,6 +401,13 @@ ${Object.entries(t.ease).map(([k, p]) => `    static func ${camel(k)}(_ duration
 ${Object.entries(t.spring).map(([k, s]) => `    static let ${k} = Animation.spring(duration: ${s.duration}, bounce: ${s.bounce})`).join("\n")}
     static let pressScale = CGFloat(${t.pressScale})
     static let enterScale = CGFloat(${t.enterScale})
+  }
+}
+
+extension View {
+  /// Grows the tap area to the touch target and lays out at that size, without changing how the control draws.
+  func dsHitTarget() -> some View {
+    frame(minWidth: DS.Control.minTarget, minHeight: DS.Control.minTarget).contentShape(Rectangle())
   }
 }
 `,
@@ -447,7 +465,8 @@ ${t.spacing.map((s) => `    val s${s} = ${s * t.spacingUnit}.dp`).join("\n")}
 }
 
 object DsControl {
-${Object.entries(t.control.coarse).map(([k, v]) => `    val ${k} = ${v}.dp`).join("\n")}
+${Object.entries(t.control.coarse).map(([k, v]) => `    val ${camel(k)} = ${v}.dp`).join("\n")}
+    val text = ${t.controlText.coarse}.sp
     val minTarget = ${t.minTarget.android}.dp
 }
 

@@ -61,7 +61,20 @@ const checks: Check[] = [
           ? [i]
           : [],
       ),
-    why: "Pressable controls use h-control-sm / h-control / h-control-lg / min-h-control-row, so they reach 44px on touch screens.",
+    why: "Size controls with h-control-sm / h-control / h-control-lg (or h-control-field, h-control-item, min-h-control-row), so they grow on touch screens.",
+    exts: web,
+  },
+  {
+    id: "control-without-hit",
+    file: (text) =>
+      text.split("\n").flatMap((line, i) =>
+        [...line.matchAll(/(["'`])(.*?)\1/g)].some(
+          ([, , cls]) => /\bpress\b/.test(cls) && /(?<![\w-])(h|size)-control(-sm|-lg)?\b/.test(cls) && !/\bhit\b/.test(cls),
+        )
+          ? [i]
+          : [],
+      ),
+    why: "On touch, buttons draw under 48px. Add `hit` so the tap area still reaches the touch target.",
     exts: web,
   },
   {

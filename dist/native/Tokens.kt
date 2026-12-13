@@ -154,10 +154,15 @@ object DsSpace {
 }
 
 object DsControl {
-    val sm = 36.dp
-    val md = 44.dp
-    val lg = 48.dp
+    val sm = 32.dp
+    val md = 40.dp
+    val lg = 44.dp
     val row = 44.dp
+    val field = 44.dp
+    val item = 44.dp
+    val pad = 14.dp
+    val padIcon = 12.dp
+    val text = 15.sp
     val minTarget = 48.dp
 }
 

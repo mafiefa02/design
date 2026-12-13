@@ -69,12 +69,17 @@ enum DS {
     static let s24 = CGFloat(96)
   }
 
-  /// Native apps are always touch, so they use the touch control heights.
+  /// Native apps are always touch, so they use the touch sizes. Controls under minTarget need .dsHitTarget().
   enum Control {
-    static let sm = CGFloat(36)
-    static let md = CGFloat(44)
-    static let lg = CGFloat(48)
+    static let sm = CGFloat(32)
+    static let md = CGFloat(40)
+    static let lg = CGFloat(44)
     static let row = CGFloat(44)
+    static let field = CGFloat(44)
+    static let item = CGFloat(44)
+    static let pad = CGFloat(14)
+    static let padIcon = CGFloat(12)
+    static let text = CGFloat(15)
     static let minTarget = CGFloat(44)
   }
 
@@ -101,5 +106,12 @@ enum DS {
     static let playful = Animation.spring(duration: 0.5, bounce: 0.2)
     static let pressScale = CGFloat(0.97)
     static let enterScale = CGFloat(0.96)
+  }
+}
+
+extension View {
+  /// Grows the tap area to the touch target and lays out at that size, without changing how the control draws.
+  func dsHitTarget() -> some View {
+    frame(minWidth: DS.Control.minTarget, minHeight: DS.Control.minTarget).contentShape(Rectangle())
   }
 }

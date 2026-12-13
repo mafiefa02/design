@@ -158,13 +158,17 @@ export const text: Record<string, [size: number, leading: number, tracking: numb
 export const spacingUnit = 4;
 export const spacing = [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24];
 
-// Control heights. A mouse is precise, so desktop stays dense. A finger isn't, so
-// touch screens get iOS's 44pt control height, and every target's hit area reaches
-// Android's 48dp even when it draws smaller.
+// Controls. A mouse is precise, so desktop stays dense. On touch screens controls draw
+// only a little taller (Android's own buttons look 40dp), with bigger text and padding so
+// they keep their shape; `hit` stretches the tap area to the full touch target.
+// Fields and menu items draw at the full 44: `hit` can't wrap an <input>, and menu items
+// sit flush, where stretched tap areas would overlap.
 export const control = {
-  fine: { sm: 24, md: 28, lg: 32, row: 36 },
-  coarse: { sm: 36, md: 44, lg: 48, row: 44 },
+  fine: { sm: 24, md: 28, lg: 32, row: 36, field: 28, item: 28, pad: 10, "pad-icon": 8 },
+  coarse: { sm: 32, md: 40, lg: 44, row: 44, field: 44, item: 44, pad: 14, "pad-icon": 12 },
 };
+// Control label size in px, separate because it scales with the reader's font setting.
+export const controlText = { fine: 13, coarse: 15, leading: 1.25 };
 export const minTarget = { ios: 44, android: 48, web: 48 };
 
 // Fixed steps instead of shadcn's multiples of one base, so nesting stays exact:

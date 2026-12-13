@@ -9,6 +9,12 @@
   --spacing-control: var(--control-md);
   --spacing-control-lg: var(--control-lg);
   --spacing-control-row: var(--control-row);
+  --spacing-control-field: var(--control-field);
+  --spacing-control-item: var(--control-item);
+  --spacing-control-pad: var(--control-pad);
+  --spacing-control-pad-icon: var(--control-pad-icon);
+  --text-control: var(--control-text);
+  --text-control--line-height: var(--control-leading);
   --spacing-target: var(--min-target);
   --color-background: var(--background);
   --color-foreground: var(--foreground);

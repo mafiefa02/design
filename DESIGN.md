@@ -52,7 +52,8 @@ The feel: Linear's calm, dense precision, with Emil Kowalski's motion. Quiet sur
   | --- | --- | --- |
   | `text-2xs` | 11 / 16 | Badges in tight spots, rare |
   | `text-xs` | 12 / 16 | Metadata, timestamps, shortcuts |
-  | `text-sm` | 13 / 20 | Default: controls, lists, body |
+  | `text-sm` | 13 / 20 | Default: lists, body |
+  | `text-control` | 13, 15 on touch | Button and menu labels |
   | `text-base` | 14 / 22 | Reading text in the app |
   | `text-lg` | 16 / 24 | Long-form, mobile inputs |
   | `text-xl` | 20 / 28 | Section titles |
@@ -128,9 +129,12 @@ The feel: Linear's calm, dense precision, with Emil Kowalski's motion. Quiet sur
 
 Anatomy for the pieces every app uses.
 
-- **Rule. Controls meet the iOS and Android touch targets on touch screens.** Size every control with `h-control-sm`, `h-control` or `h-control-lg`, never a fixed `h-7`. With a mouse they are 24 / 28 / 32px; on a touch screen they become 36 / 44 / 48px, which is iOS's 44pt control. Anything that still draws under 48px on touch (icon buttons, compact controls, checkboxes) also gets `hit`, which grows its hit area to Android's 48dp without changing its look. `hit` uses `::after`, so it doesn't work on native checkboxes, under `overflow-hidden`, or on elements that already use `::after`; wrap those in a `hit` element instead. Native apps use `DS.Control` / `DsControl` and `minTarget` (44pt iOS, 48dp Android).
+- **Rule. Controls meet the iOS and Android touch targets on touch screens.** Size every control with the `control` heights, never a fixed `h-7`. With a mouse they are 24 / 28 / 32px (`h-control-sm`, `h-control`, `h-control-lg`). On a touch screen they draw at 32 / 40 / 44px and also get `hit`, which grows the tap area to Android's 48dp without changing the look. Fields (`h-control-field`), menu items (`h-control-item`) and list rows (`min-h-control-row`) draw at the full 44px on touch instead and skip `hit`. Keep at least `gap-2` between controls in a row, so stretched tap areas meet without overlapping, and avoid `h-control-sm` for rows of tappable buttons on touch. `hit` uses `::after`, so it doesn't work on inputs, native checkboxes, under `overflow-hidden`, or on elements that already use `::after`; wrap those in a `hit` element instead. `pnpm check` flags a `press` control without `hit`.
   Why: desktop-sized controls are too small for fingers and miss the platform touch-target guidance.
   <!-- 2026-12-13: "I feel like those buttons are too small and does not meet the recommended iOS and Android touch targets." -->
+- **Rule. Touch controls keep their proportions.** On touch, control text grows to 15px and side padding to 14px along with the height (`text-control`, `px-control-pad`; `pl-control-pad-icon` on the icon side), so a button keeps its desktop shape instead of turning tall and narrow.
+  Why: 44px buttons with desktop-size text looked tall and out of proportion.
+  <!-- 2026-12-13: "I don't like how the mobile button looks. It looks, tall? and unproportional" · picked mock B (shorter buttons, hidden 48px hit area) -->
 - **Rule. Selected tabs show the accent on icon and label, with no pill behind them.** A floating tab bar may be frosted glass. Android matches the iOS feel.
   Why *(inferred)*: the pill is extra chrome; the accent color is enough.
   <!-- 2026-10-19 (mobile app): "Lets change the tab bar to feel liquid glass like… Android needs to feel similar." · "blue only no pill and glass toast" -->
@@ -149,10 +153,10 @@ Anatomy for the pieces every app uses.
 
 | Component | Anatomy |
 | --- | --- |
-| Button | `h-control px-2.5 gap-1.5 rounded-md text-sm font-medium press`. Icon side gets 2px less padding. Primary: `bg-primary text-primary-foreground`. Default: `bg-secondary` with an inset hairline. Ghost: no fill until hover. Icon-only: `size-control hit`. |
-| Input | `h-control px-2.5 rounded-md border border-input bg-transparent`. Base styles raise field text to 16px on touch screens, so iOS doesn't zoom. Placeholder `text-faint` and shows an example, not the label. |
+| Button | `h-control px-control-pad gap-1.5 rounded-md text-control font-medium press hit`. Icon side: `pl-control-pad-icon`. Primary: `bg-primary text-primary-foreground`. Default: `bg-secondary` with an inset hairline. Ghost: no fill until hover. Icon-only: `size-control hit`. |
+| Input | `h-control-field px-2.5 rounded-md border border-input bg-transparent`. Base styles raise field text to 16px on touch screens, so iOS doesn't zoom. Placeholder `text-faint` and shows an example, not the label. |
 | Focus | `outline-2 outline-offset-1 outline-ring` on `:focus-visible` only. |
-| Menu, select, popover | Container `p-1 rounded-xl bg-popover shadow-raised pop min-w-48`. Item `h-control px-2 gap-2 rounded-md`, highlighted `bg-accent`. Shortcut `ml-auto text-xs text-faint`. Separator `-mx-1 my-1 h-px bg-border`. |
+| Menu, select, popover | Container `p-1 rounded-xl bg-popover shadow-raised pop min-w-48`. Item `h-control-item px-2 gap-2 rounded-md text-control`, highlighted `bg-accent`. Shortcut `ml-auto text-xs text-faint`. Separator `-mx-1 my-1 h-px bg-border`. |
 | Tooltip | `px-2 py-1 rounded-md text-xs bg-popover shadow-raised pop`. 600ms delay on the first one; later ones open instantly with `data-instant`. |
 | Dialog | `rounded-2xl bg-popover shadow-overlay dialog p-5`, 440px (confirm) or 560px (form). Backdrop `bg-black/40` (dark `/60`) with `fade`. Title `text-base font-semibold`, actions bottom-right, primary last. |
 | Toast | Sonner. Bottom-right on desktop, bottom-center on phones. Same surface as a menu. One line, plus an "Undo" action when it can be undone. |
@@ -226,6 +230,7 @@ Anatomy for the pieces every app uses.
 
 - **Spec.** Copy `dist/native/Tokens.swift` or `Tokens.kt`; never hand-type a value. SwiftUI colors adapt to light and dark on their own; in Compose read them through `dsColors()`.
 - **Spec.** Use the platform's own components (sheets, navigation, pickers) styled with the tokens. Text uses the system font at `DS.Text` sizes.
+- **Spec. Native tap areas.** Controls drawn under `minTarget` get it back: `.dsHitTarget()` in SwiftUI, `Modifier.minimumInteractiveComponentSize()` in Compose (Material buttons already do this). Label text uses `DS.Control.text` / `DsControl.text`.
 
 ## Process
 
