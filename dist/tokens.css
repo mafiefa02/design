@@ -53,7 +53,7 @@
   --text-5xl: 4rem;
   --text-5xl--line-height: 1.063;
   --text-5xl--letter-spacing: -0.028em;
-  --neutral-1: oklch(0.993 0.005 270);
+  --neutral-1: oklch(0.993 0.003 270);
   --neutral-2: oklch(0.982 0.005 270);
   --neutral-3: oklch(0.963 0.005 270);
   --neutral-4: oklch(0.946 0.005 270);
@@ -65,26 +65,26 @@
   --neutral-10: oklch(0.47 0.01 270);
   --neutral-11: oklch(0.49 0.01 270);
   --neutral-12: oklch(0.215 0.005 270);
-  --accent-1: oklch(0.993 0.006 274);
-  --accent-2: oklch(0.982 0.014 274);
-  --accent-3: oklch(0.963 0.03 274);
-  --accent-4: oklch(0.946 0.045 274);
-  --accent-5: oklch(0.929 0.06 274);
-  --accent-6: oklch(0.906 0.075 274);
-  --accent-7: oklch(0.872 0.095 274);
-  --accent-8: oklch(0.8 0.125 274);
+  --accent-1: oklch(0.993 0.003 274);
+  --accent-2: oklch(0.982 0.008 274);
+  --accent-3: oklch(0.963 0.017 274);
+  --accent-4: oklch(0.946 0.026 274);
+  --accent-5: oklch(0.929 0.034 274);
+  --accent-6: oklch(0.906 0.045 274);
+  --accent-7: oklch(0.872 0.063 274);
+  --accent-8: oklch(0.8 0.101 274);
   --accent-9: oklch(0.52 0.19 274);
   --accent-10: oklch(0.47 0.18 274);
   --accent-11: oklch(0.49 0.15 274);
   --accent-12: oklch(0.215 0.05 274);
-  --danger-1: oklch(0.993 0.006 25);
-  --danger-2: oklch(0.982 0.014 25);
-  --danger-3: oklch(0.963 0.03 25);
-  --danger-4: oklch(0.946 0.045 25);
-  --danger-5: oklch(0.929 0.06 25);
-  --danger-6: oklch(0.906 0.075 25);
-  --danger-7: oklch(0.872 0.095 25);
-  --danger-8: oklch(0.8 0.125 25);
+  --danger-1: oklch(0.993 0.003 25);
+  --danger-2: oklch(0.982 0.009 25);
+  --danger-3: oklch(0.963 0.018 25);
+  --danger-4: oklch(0.946 0.027 25);
+  --danger-5: oklch(0.929 0.036 25);
+  --danger-6: oklch(0.906 0.049 25);
+  --danger-7: oklch(0.872 0.068 25);
+  --danger-8: oklch(0.8 0.114 25);
   --danger-9: oklch(0.52 0.19 25);
   --danger-10: oklch(0.47 0.18 25);
   --danger-11: oklch(0.49 0.15 25);
@@ -97,9 +97,9 @@
   --warning-6: oklch(0.906 0.064 75);
   --warning-7: oklch(0.872 0.081 75);
   --warning-8: oklch(0.8 0.106 75);
-  --warning-9: oklch(0.72 0.162 75);
-  --warning-10: oklch(0.6799999999999999 0.153 75);
-  --warning-11: oklch(0.49 0.128 75);
+  --warning-9: oklch(0.72 0.152 75);
+  --warning-10: oklch(0.68 0.143 75);
+  --warning-11: oklch(0.49 0.103 75);
   --warning-12: oklch(0.215 0.043 75);
   --success-1: oklch(0.993 0.006 155);
   --success-2: oklch(0.982 0.014 155);
@@ -109,9 +109,9 @@
   --success-6: oklch(0.906 0.075 155);
   --success-7: oklch(0.872 0.095 155);
   --success-8: oklch(0.8 0.125 155);
-  --success-9: oklch(0.52 0.19 155);
-  --success-10: oklch(0.47 0.18 155);
-  --success-11: oklch(0.49 0.15 155);
+  --success-9: oklch(0.52 0.129 155);
+  --success-10: oklch(0.47 0.116 155);
+  --success-11: oklch(0.49 0.121 155);
   --success-12: oklch(0.215 0.05 155);
   --background: var(--neutral-1);
   --foreground: var(--neutral-12);
@@ -175,7 +175,7 @@
   --accent-9: oklch(0.555 0.167 274);
   --accent-10: oklch(0.63 0.158 274);
   --accent-11: oklch(0.735 0.132 274);
-  --accent-12: oklch(0.965 0.044 274);
+  --accent-12: oklch(0.965 0.017 274);
   --danger-1: oklch(0.145 0.005 25);
   --danger-2: oklch(0.178 0.012 25);
   --danger-3: oklch(0.21 0.026 25);
@@ -187,7 +187,7 @@
   --danger-9: oklch(0.555 0.167 25);
   --danger-10: oklch(0.63 0.158 25);
   --danger-11: oklch(0.735 0.132 25);
-  --danger-12: oklch(0.965 0.044 25);
+  --danger-12: oklch(0.965 0.017 25);
   --warning-1: oklch(0.145 0.004 75);
   --warning-2: oklch(0.178 0.01 75);
   --warning-3: oklch(0.21 0.022 75);
@@ -196,10 +196,10 @@
   --warning-6: oklch(0.305 0.056 75);
   --warning-7: oklch(0.355 0.071 75);
   --warning-8: oklch(0.44 0.093 75);
-  --warning-9: oklch(0.555 0.142 75);
-  --warning-10: oklch(0.63 0.135 75);
+  --warning-9: oklch(0.555 0.117 75);
+  --warning-10: oklch(0.63 0.133 75);
   --warning-11: oklch(0.735 0.112 75);
-  --warning-12: oklch(0.965 0.037 75);
+  --warning-12: oklch(0.965 0.028 75);
   --success-1: oklch(0.145 0.005 155);
   --success-2: oklch(0.178 0.012 155);
   --success-3: oklch(0.21 0.026 155);
@@ -207,9 +207,9 @@
   --success-5: oklch(0.272 0.053 155);
   --success-6: oklch(0.305 0.066 155);
   --success-7: oklch(0.355 0.084 155);
-  --success-8: oklch(0.44 0.11 155);
-  --success-9: oklch(0.555 0.167 155);
-  --success-10: oklch(0.63 0.158 155);
+  --success-8: oklch(0.44 0.109 155);
+  --success-9: oklch(0.555 0.137 155);
+  --success-10: oklch(0.63 0.156 155);
   --success-11: oklch(0.735 0.132 155);
   --success-12: oklch(0.965 0.044 155);
   --background: var(--neutral-1);
@@ -249,6 +249,3 @@
   --shadow-raised: inset 0px 1px 0px 0px oklch(1 0 0 / 5%), 0px 0px 0px 1px oklch(1 0 0 / 9%), 0px 8px 24px -4px oklch(0 0 0 / 50%);
   --shadow-overlay: inset 0px 1px 0px 0px oklch(1 0 0 / 6%), 0px 0px 0px 1px oklch(1 0 0 / 10%), 0px 24px 64px -12px oklch(0 0 0 / 70%);
 }
-
-:root { color-scheme: light; }
-.dark { color-scheme: dark; }

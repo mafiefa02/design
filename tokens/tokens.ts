@@ -1,5 +1,4 @@
-// The single source of truth. Every file in dist/ is generated from this one.
-// Change a value here, then run `pnpm tokens`.
+import { clampChroma } from "culori";
 
 export const themes = ["light", "dark"] as const;
 export type Theme = (typeof themes)[number];
@@ -35,13 +34,20 @@ const chroma = (ramp: Ramp, theme: Theme, i: number) => {
 const stepLightness = (ramp: Ramp, theme: Theme, i: number) =>
   ramp === "warning" && theme === "light" && (i === 8 || i === 9) ? 0.72 + (i - 8) * -0.04 : lightness[theme][i];
 
+// Chroma is pulled back into sRGB so browsers, the contrast check and native apps
+// all see the same color.
+const oklch = (l: number, c: number, h: number) => {
+  const fit = clampChroma({ mode: "oklch", l, c, h }, "oklch");
+  return `oklch(${+l.toFixed(3)} ${+(fit.c ?? 0).toFixed(3)} ${h})`;
+};
+
 export const ramps = Object.fromEntries(
   themes.map((theme) => [
     theme,
     Object.fromEntries(
       (Object.keys(hue) as Ramp[]).map((ramp) => [
         ramp,
-        steps.map((_, i) => `oklch(${stepLightness(ramp, theme, i)} ${+chroma(ramp, theme, i).toFixed(3)} ${hue[ramp]})`),
+        steps.map((_, i) => oklch(stepLightness(ramp, theme, i), chroma(ramp, theme, i), hue[ramp])),
       ]),
     ),
   ]),

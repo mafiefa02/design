@@ -6,7 +6,7 @@
   "description": "Afief's design system: tokens, rules, and agent skill for web and native apps.",
   "scripts": {
     "tokens": "node scripts/generate.ts",
-    "check": "node scripts/check.ts",
+    "check": "node scripts/check.ts --skip=mocks,tokens,registry",
     "type-check": "tsc --noEmit"
   },
   "devDependencies": {

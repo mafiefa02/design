@@ -2,84 +2,127 @@
 package design.afief
 
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
-object LightColors {
-    val background = Color(0xFFFBFDFF)
-    val foreground = Color(0xFF18191C)
-    val card = Color(0xFFFFFFFF)
-    val cardForeground = Color(0xFF18191C)
-    val popover = Color(0xFFFFFFFF)
-    val popoverForeground = Color(0xFF18191C)
-    val primary = Color(0xFF4C56D3)
-    val primaryForeground = Color(0xFFFCFCFC)
-    val secondary = Color(0xFFF1F3F6)
-    val secondaryForeground = Color(0xFF18191C)
-    val muted = Color(0xFFF1F3F6)
-    val mutedForeground = Color(0xFF5E6066)
-    val faint = Color(0xFF7E8086)
-    val accent = Color(0xFFECEDF1)
-    val accentForeground = Color(0xFF18191C)
-    val destructive = Color(0xFFBE222A)
-    val success = Color(0xFF007737)
-    val warning = Color(0xFF895300)
-    val border = Color(0xFFDEE0E3)
-    val input = Color(0xFFD3D5D8)
-    val ring = Color(0xFF4C56D3)
-    val chart1 = Color(0xFF4C56D3)
-    val chart2 = Color(0xFF00B0A2)
-    val chart3 = Color(0xFFE4A339)
-    val chart4 = Color(0xFFC65CBF)
-    val chart5 = Color(0xFF54A859)
-    val sidebar = Color(0xFFF8F9FD)
-    val sidebarForeground = Color(0xFF18191C)
-    val sidebarPrimary = Color(0xFF4C56D3)
-    val sidebarPrimaryForeground = Color(0xFFFCFCFC)
-    val sidebarAccent = Color(0xFFECEDF1)
-    val sidebarAccentForeground = Color(0xFF18191C)
-    val sidebarBorder = Color(0xFFDEE0E3)
-    val sidebarRing = Color(0xFF4C56D3)
-}
+data class DsColors(
+    val background: Color,
+    val foreground: Color,
+    val card: Color,
+    val cardForeground: Color,
+    val popover: Color,
+    val popoverForeground: Color,
+    val primary: Color,
+    val primaryForeground: Color,
+    val secondary: Color,
+    val secondaryForeground: Color,
+    val muted: Color,
+    val mutedForeground: Color,
+    val faint: Color,
+    val accent: Color,
+    val accentForeground: Color,
+    val destructive: Color,
+    val success: Color,
+    val warning: Color,
+    val border: Color,
+    val input: Color,
+    val ring: Color,
+    val chart1: Color,
+    val chart2: Color,
+    val chart3: Color,
+    val chart4: Color,
+    val chart5: Color,
+    val sidebar: Color,
+    val sidebarForeground: Color,
+    val sidebarPrimary: Color,
+    val sidebarPrimaryForeground: Color,
+    val sidebarAccent: Color,
+    val sidebarAccentForeground: Color,
+    val sidebarBorder: Color,
+    val sidebarRing: Color,
+)
 
-object DarkColors {
-    val background = Color(0xFF090A0C)
-    val foreground = Color(0xFFF2F3F7)
-    val card = Color(0xFF101113)
-    val cardForeground = Color(0xFFF2F3F7)
-    val popover = Color(0xFF17181B)
-    val popoverForeground = Color(0xFFF2F3F7)
-    val primary = Color(0xFF5766D3)
-    val primaryForeground = Color(0xFFFCFCFC)
-    val secondary = Color(0xFF17181B)
-    val secondaryForeground = Color(0xFFF2F3F7)
-    val muted = Color(0xFF17181B)
-    val mutedForeground = Color(0xFFA7A9B0)
-    val faint = Color(0xFF72747B)
-    val accent = Color(0xFF1F2022)
-    val accentForeground = Color(0xFFF2F3F7)
-    val destructive = Color(0xFFD85C56)
-    val success = Color(0xFF5BC184)
-    val warning = Color(0xFFD29F53)
-    val border = Color(0xFF2E2F32)
-    val input = Color(0xFF3B3C3E)
-    val ring = Color(0xFF5766D3)
-    val chart1 = Color(0xFF5766D3)
-    val chart2 = Color(0xFF00B0A2)
-    val chart3 = Color(0xFFE4A339)
-    val chart4 = Color(0xFFC65CBF)
-    val chart5 = Color(0xFF54A859)
-    val sidebar = Color(0xFF101113)
-    val sidebarForeground = Color(0xFFF2F3F7)
-    val sidebarPrimary = Color(0xFF5766D3)
-    val sidebarPrimaryForeground = Color(0xFFFCFCFC)
-    val sidebarAccent = Color(0xFF1F2022)
-    val sidebarAccentForeground = Color(0xFFF2F3F7)
-    val sidebarBorder = Color(0xFF2E2F32)
-    val sidebarRing = Color(0xFF5766D3)
-}
+val LightColors = DsColors(
+    background = Color(0xFFFCFDFF),
+    foreground = Color(0xFF18191C),
+    card = Color(0xFFFFFFFF),
+    cardForeground = Color(0xFF18191C),
+    popover = Color(0xFFFFFFFF),
+    popoverForeground = Color(0xFF18191C),
+    primary = Color(0xFF4C56D3),
+    primaryForeground = Color(0xFFFCFCFC),
+    secondary = Color(0xFFF1F3F6),
+    secondaryForeground = Color(0xFF18191C),
+    muted = Color(0xFFF1F3F6),
+    mutedForeground = Color(0xFF5E6066),
+    faint = Color(0xFF7E8086),
+    accent = Color(0xFFECEDF1),
+    accentForeground = Color(0xFF18191C),
+    destructive = Color(0xFFBE222A),
+    success = Color(0xFF007440),
+    warning = Color(0xFF825601),
+    border = Color(0xFFDEE0E3),
+    input = Color(0xFFD3D5D8),
+    ring = Color(0xFF4C56D3),
+    chart1 = Color(0xFF4C56D3),
+    chart2 = Color(0xFF00B0A2),
+    chart3 = Color(0xFFE4A339),
+    chart4 = Color(0xFFC65CBF),
+    chart5 = Color(0xFF54A859),
+    sidebar = Color(0xFFF8F9FD),
+    sidebarForeground = Color(0xFF18191C),
+    sidebarPrimary = Color(0xFF4C56D3),
+    sidebarPrimaryForeground = Color(0xFFFCFCFC),
+    sidebarAccent = Color(0xFFECEDF1),
+    sidebarAccentForeground = Color(0xFF18191C),
+    sidebarBorder = Color(0xFFDEE0E3),
+    sidebarRing = Color(0xFF4C56D3),
+)
+
+val DarkColors = DsColors(
+    background = Color(0xFF090A0C),
+    foreground = Color(0xFFF2F3F7),
+    card = Color(0xFF101113),
+    cardForeground = Color(0xFFF2F3F7),
+    popover = Color(0xFF17181B),
+    popoverForeground = Color(0xFFF2F3F7),
+    primary = Color(0xFF5766D3),
+    primaryForeground = Color(0xFFFCFCFC),
+    secondary = Color(0xFF17181B),
+    secondaryForeground = Color(0xFFF2F3F7),
+    muted = Color(0xFF17181B),
+    mutedForeground = Color(0xFFA7A9B0),
+    faint = Color(0xFF72747B),
+    accent = Color(0xFF1F2022),
+    accentForeground = Color(0xFFF2F3F7),
+    destructive = Color(0xFFD85C56),
+    success = Color(0xFF5BC184),
+    warning = Color(0xFFD29F53),
+    border = Color(0xFF2E2F32),
+    input = Color(0xFF3B3C3E),
+    ring = Color(0xFF5766D3),
+    chart1 = Color(0xFF5766D3),
+    chart2 = Color(0xFF00B0A2),
+    chart3 = Color(0xFFE4A339),
+    chart4 = Color(0xFFC65CBF),
+    chart5 = Color(0xFF54A859),
+    sidebar = Color(0xFF101113),
+    sidebarForeground = Color(0xFFF2F3F7),
+    sidebarPrimary = Color(0xFF5766D3),
+    sidebarPrimaryForeground = Color(0xFFFCFCFC),
+    sidebarAccent = Color(0xFF1F2022),
+    sidebarAccentForeground = Color(0xFFF2F3F7),
+    sidebarBorder = Color(0xFF2E2F32),
+    sidebarRing = Color(0xFF5766D3),
+)
+
+@Composable
+fun dsColors(): DsColors = if (isSystemInDarkTheme()) DarkColors else LightColors
 
 object DsText {
     val x2xs = Triple(11.sp, 16.sp, 0.01.em)
@@ -128,6 +171,9 @@ object DsMotion {
     val easeOut = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
     val easeInOut = CubicBezierEasing(0.77f, 0f, 0.175f, 1f)
     val easeDrawer = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
+    val snappy = spring<Float>(dampingRatio = 1f, stiffness = 438.6491f)
+    val smooth = spring<Float>(dampingRatio = 1f, stiffness = 194.9551f)
+    val playful = spring<Float>(dampingRatio = 0.8f, stiffness = 157.9137f)
     const val pressScale = 0.97f
     const val enterScale = 0.96f
 }

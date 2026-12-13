@@ -1,9 +1,11 @@
 /* Generated from tokens/tokens.ts. Do not edit. */
 .shadow-raised {
-  box-shadow: var(--shadow-raised);
+  --tw-shadow: var(--shadow-raised);
+  box-shadow: var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 .shadow-overlay {
-  box-shadow: var(--shadow-overlay);
+  --tw-shadow: var(--shadow-overlay);
+  box-shadow: var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 .press {
   transition: transform var(--duration-press) var(--ease-out);
@@ -21,10 +23,10 @@
   &[data-ending-style] {
     transition-duration: var(--duration-exit);
   }
-  &[data-instant] {
+  &[data-instant], &[data-state='instant-open'] {
     transition-duration: 0ms;
   }
-  &[data-state='open'] {
+  &[data-state$='open'] {
     @starting-style {
       opacity: 0;
       transform: scale(var(--enter-scale));
@@ -63,6 +65,9 @@
       transform: translateY(100%);
     }
   }
+  &[data-state='closed'] {
+    animation: ds-sheet-out var(--duration-base) var(--ease-out) forwards;
+  }
 }
 .fade {
   transition: opacity var(--duration-fast) var(--ease-out);
@@ -74,6 +79,9 @@
       opacity: 0;
     }
   }
+  &[data-state='closed'] {
+    animation: ds-fade-out var(--duration-fast) var(--ease-out) forwards;
+  }
 }
 @keyframes ds-pop-out {
   to {
@@ -81,11 +89,21 @@
     transform: scale(var(--enter-scale));
   }
 }
+@keyframes ds-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes ds-fade-out {
+  to {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .press:active, .pop, .dialog, .sheet {
     transform: none !important;
   }
-  .pop[data-state='closed'], .dialog[data-state='closed'] {
-    animation: none;
+  .pop[data-state='closed'], .dialog[data-state='closed'], .sheet[data-state='closed'] {
+    animation-name: ds-fade-out;
   }
 }

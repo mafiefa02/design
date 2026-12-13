@@ -13,8 +13,8 @@ The feel: Linear's calm, dense precision, with Emil Kowalski's motion. Quiet sur
 
 - **Rule. Web UI starts from `shadcn/ui`.** If no shadcn component covers the need, stop and ask Afief to run `/pick-ui-library`. Headless behavior can come from UI SDK or Effect UI; style it with these tokens.
   Why: one component source keeps behavior and look consistent across apps.
-  <!-- CLAUDE.md: "shadcn/ui is my default UI component registry" -->
-- **Spec.** Install the theme with `npx shadcn@latest add https://design.afiefabd.com/r/afief.json`, or copy `dist/` (see `skill/SKILL.md`).
+  <!-- 2026-12-13, from his CLAUDE.md: "shadcn/ui is my default UI component registry" -->
+- **Spec.** Install the theme with `npx shadcn@latest add https://design.afiefabd.com/r/afief.json` plus the two web fonts, or copy `dist/` (see `skill/SKILL.md`).
 - **Spec.** Icons are Lucide at 16px with `strokeWidth={1.5}` beside 13px text, colored with `currentColor`.
 
 ## Color
@@ -59,7 +59,7 @@ The feel: Linear's calm, dense precision, with Emil Kowalski's motion. Quiet sur
 
 - **Rule. Dense, with no decorative card or pill chrome.** Group with space and alignment, not boxes. Use a hairline (`border-border`) only to separate regions such as sidebar from content or rows in a table.
   Why: information should be dense; chrome adds weight without adding meaning.
-  <!-- CLAUDE.md: "Information should be dense with no decorative card/pill chrome." -->
+  <!-- 2026-12-13, from his CLAUDE.md: "Information should be dense with no decorative card/pill chrome." -->
 - **Spec. 4px grid** (Tailwind's default spacing). Inside a control: 4–8px. Between related items: 8–12px. Between groups: 24px. Between page sections: 40–48px.
 - **Spec. App shell.** Sidebar 232px with `bg-sidebar`. Page header 44px tall with a bottom hairline. Reading content max 880px; tables and boards go full width.
 - **Spec. Rows.** List rows 32–36px. Table cells `py-2`, numeric columns right-aligned and tabular.
@@ -98,7 +98,7 @@ Anatomy for the pieces every app uses. Heights follow one scale: 24 (`h-6`, comp
 - **Spec. Duration:** press 120ms, menus and tooltips 160ms, dialogs 200ms, sheets 300ms. Nothing in product UI goes slower. Exits are faster than enters (`--duration-exit` 120ms).
 - **Spec. Use the classes.** `press` (scale 0.97 on press), `pop` (menus, popovers, tooltips: scale from 0.96 at the trigger's origin), `dialog` (same, centered), `sheet` (slides from the bottom), `fade`. They read Base UI / UI SDK (`data-starting-style`, `data-ending-style`, `--transform-origin`) and Radix (`data-state`) attributes.
 - **Spec.** Animate only `transform` and `opacity`. Name the properties; never `transition: all`. Never enter from `scale(0)`. Use transitions, not keyframes, for anything that can be triggered quickly, so it can be interrupted.
-- **Spec.** Reduced motion keeps fades and drops movement; the classes already do this.
+- **Spec.** Reduced motion keeps fades and drops movement; the classes already do this, including Radix exits.
 - **Spec. Native:** `DS.Motion.snappy` / `.smooth` springs with zero bounce for UI; `.playful` (bounce 0.2) only for drag-to-dismiss and moments of delight.
 
 ## Interaction
@@ -112,7 +112,7 @@ Anatomy for the pieces every app uses. Heights follow one scale: 24 (`h-6`, comp
 
 - **Rule. Short.** Cut every word the reader doesn't need. Buttons are a verb plus an object at most ("Create issue", "Save").
   Why: Afief hates long and unnecessary copy; people scan.
-  <!-- CLAUDE.md: "I hate long and unnecessary copy, keep it short when designing UIs." -->
+  <!-- 2026-12-13, from his CLAUDE.md: "I hate long and unnecessary copy, keep it short when designing UIs." -->
 - **Spec.** Sentence case. Plain words, no jargon. Errors say what happened and how to fix it, next to where it broke. Settings describe what turning them on does.
 
 ## Accessibility
@@ -121,18 +121,19 @@ Anatomy for the pieces every app uses. Heights follow one scale: 24 (`h-6`, comp
 
 ## Native (iOS, Android)
 
-- **Spec.** Copy `dist/native/Tokens.swift` or `Tokens.kt`; never hand-type a value. Colors adapt to light and dark automatically.
+- **Spec.** Copy `dist/native/Tokens.swift` or `Tokens.kt`; never hand-type a value. SwiftUI colors adapt to light and dark on their own; in Compose read them through `dsColors()`.
 - **Spec.** Use the platform's own components (sheets, navigation, pickers) styled with the tokens. Text uses the system font at `DS.Text` sizes.
 
 ## Process
 
 - **Rule. Mock before building.** For any non-trivial UI, layout, or copy change, build 2–3 distinct mocks with the `mock` skill and stop until Afief picks one.
   Why: he picks the direction; real components get edited once.
-  <!-- CLAUDE.md: "use the mock skill and stop until I pick a mock" -->
+  <!-- 2026-12-13, from his CLAUDE.md: "use the mock skill and stop until I pick a mock" -->
 - **Rule. Stress-test big UI changes with `/break-ui` before reporting back.**
   Why: worst-case data finds the layouts that break.
-  <!-- CLAUDE.md: "After any big UI change, run /break-ui on it before reporting back." -->
+  <!-- 2026-12-13, from his CLAUDE.md: "After any big UI change, run /break-ui on it before reporting back." -->
 - **Rule. Follow the `better-*` skills** for layout, type, color, copy, accessibility and surfaces; Emil's skills for motion.
-  <!-- CLAUDE.md: "Follow the guides in the better-* skills" -->
+  Why: they hold the exact values he trusts, so agents don't fall back on their own defaults.
+  <!-- 2026-12-13, from his CLAUDE.md: "Follow the guides in the better-* skills" -->
 - **Spec.** Run `node <design-repo>/scripts/check.ts <src>` before you finish. Fix every hit, or mark the line `/* design-ok: <reason> */`.
 - **Spec.** When Afief corrects a design, run `/learn-taste` at the end of the session and add the approved rules here.

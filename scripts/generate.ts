@@ -1,6 +1,3 @@
-// Writes every file in dist/ and registry/ from tokens/tokens.ts. Never edit those by hand.
-//   pnpm tokens
-
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { formatHex8, parse, rgb, wcagContrast, type Color } from "culori";
@@ -24,7 +21,6 @@ const srgb = (value: string) => {
   return { r: clamp(c.r), g: clamp(c.g), b: clamp(c.b), a: c.alpha ?? 1 };
 };
 
-const px = (n: number) => `${n}px`;
 const rem = (n: number) => `${+(n / 16).toFixed(4)}rem`;
 const bezier = (p: number[]) => `cubic-bezier(${p.join(", ")})`;
 const shadowCss = (layers: (typeof t.shadow)["light"]["raised"]) =>
@@ -91,9 +87,6 @@ out(
 ${block(":root", { ...shared, ...typeVars(), ...themed("light") })}
 
 ${block(".dark", themed("dark"))}
-
-:root { color-scheme: light; }
-.dark { color-scheme: dark; }
 `,
 );
 
@@ -105,10 +98,18 @@ ${block(".dark", themed("dark"))}
 type Rules = { [selector: string]: Rules | string };
 
 const enterFrom = { opacity: "0", transform: "scale(var(--enter-scale))" };
+const composedShadow =
+  "var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)"; // design-ok: transparent fallback, as Tailwind writes it
+// Radix keeps an element mounted only while a CSS animation runs, not a transition,
+// so every class needs a keyframe exit for data-state="closed".
+const radixExit = (name: string, duration: string) => ({
+  "&[data-state='closed']": { animation: `${name} ${duration} var(--ease-out) forwards` },
+});
 const motion: Rules = {
   // Shadows differ per theme, so they're utilities over the variables, not theme keys.
-  "@utility shadow-raised": { "box-shadow": "var(--shadow-raised)" },
-  "@utility shadow-overlay": { "box-shadow": "var(--shadow-overlay)" },
+  // They also keep Tailwind's ring-* working; the fallbacks cover stacks without Tailwind.
+  "@utility shadow-raised": { "--tw-shadow": "var(--shadow-raised)", "box-shadow": composedShadow },
+  "@utility shadow-overlay": { "--tw-shadow": "var(--shadow-overlay)", "box-shadow": composedShadow },
   "@utility press": {
     transition: "transform var(--duration-press) var(--ease-out)",
     "&:active:not(:disabled, [aria-disabled='true'])": { transform: "scale(var(--press-scale))" },
@@ -121,9 +122,10 @@ const motion: Rules = {
     transition: "opacity var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out)",
     "&[data-starting-style], &[data-ending-style]": enterFrom,
     "&[data-ending-style]": { "transition-duration": "var(--duration-exit)" },
-    "&[data-instant]": { "transition-duration": "0ms" },
-    "&[data-state='open']": { "@starting-style": enterFrom },
-    "&[data-state='closed']": { animation: "ds-pop-out var(--duration-exit) var(--ease-out) forwards" },
+    // Radix tooltips open as "delayed-open" or "instant-open", so match the suffix.
+    "&[data-instant], &[data-state='instant-open']": { "transition-duration": "0ms" },
+    "&[data-state$='open']": { "@starting-style": enterFrom },
+    ...radixExit("ds-pop-out", "var(--duration-exit)"),
   },
   // Dialogs stay centred: they belong to the viewport, not a trigger.
   "@utility dialog": {
@@ -131,23 +133,53 @@ const motion: Rules = {
     "&[data-starting-style], &[data-ending-style]": enterFrom,
     "&[data-ending-style]": { "transition-duration": "var(--duration-fast)" },
     "&[data-state='open']": { "@starting-style": enterFrom },
-    "&[data-state='closed']": { animation: "ds-pop-out var(--duration-fast) var(--ease-out) forwards" },
+    ...radixExit("ds-pop-out", "var(--duration-fast)"),
   },
   "@utility sheet": {
     transition: "transform var(--duration-slow) var(--ease-drawer)",
     "&[data-starting-style], &[data-ending-style]": { transform: "translateY(100%)" },
     "&[data-state='open']": { "@starting-style": { transform: "translateY(100%)" } },
+    ...radixExit("ds-sheet-out", "var(--duration-base)"),
   },
   "@utility fade": {
     transition: "opacity var(--duration-fast) var(--ease-out)",
     "&[data-starting-style], &[data-ending-style]": { opacity: "0" },
     "&[data-state='open']": { "@starting-style": { opacity: "0" } },
+    ...radixExit("ds-fade-out", "var(--duration-fast)"),
   },
   "@keyframes ds-pop-out": { to: enterFrom },
+  "@keyframes ds-sheet-out": { to: { transform: "translateY(100%)" } },
+  "@keyframes ds-fade-out": { to: { opacity: "0" } },
   // Reduced motion keeps fades (they help comprehension) and drops movement.
   "@media (prefers-reduced-motion: reduce)": {
     ".press:active, .pop, .dialog, .sheet": { transform: "none !important" },
-    ".pop[data-state='closed'], .dialog[data-state='closed']": { animation: "none" },
+    ".pop[data-state='closed'], .dialog[data-state='closed'], .sheet[data-state='closed']": {
+      "animation-name": "ds-fade-out",
+    },
+  },
+};
+
+const base: Rules = {
+  "@layer base": {
+    ":root": { "color-scheme": "light" },
+    ".dark": { "color-scheme": "dark" },
+    "*": { "border-color": "var(--border)" },
+    html: {
+      "font-family": "var(--font-sans)",
+      "font-feature-settings": '"cv11", "ss01"',
+      "-webkit-font-smoothing": "antialiased",
+      "-webkit-tap-highlight-color": "transparent",
+    },
+    body: {
+      background: "var(--background)",
+      color: "var(--foreground)",
+      "font-size": "var(--text-sm)",
+      "line-height": "var(--text-sm--line-height)",
+    },
+    ":is(h1, h2, h3, h4)": { "text-wrap": "balance" },
+    p: { "text-wrap": "pretty" },
+    ".tabular, td, time": { "font-variant-numeric": "tabular-nums" },
+    ":focus-visible": { outline: "2px solid var(--ring)", "outline-offset": "1px" },
   },
 };
 
@@ -162,6 +194,7 @@ function toCss(rules: Rules, plain: boolean, indent = ""): string {
 }
 
 out("dist/motion.css", `/* Generated from tokens/tokens.ts. Do not edit. */\n${toCss(motion, true)}\n`);
+out("dist/base.css", `/* Generated from tokens/tokens.ts. Do not edit. */\n${toCss(base, true)}\n`);
 
 // ---- Tailwind v4 + shadcn ---------------------------------------------------
 
@@ -199,19 +232,10 @@ ${block("@theme", themeStatic)}
 
 ${toCss(motion, false)}
 
-@layer base {
-  * { border-color: var(--border); outline-color: color-mix(in oklch, var(--ring) 50%, transparent); }
-  html { font-family: var(--font-sans); font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; }
-  body { background: var(--background); color: var(--foreground); font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
-  :is(h1, h2, h3, h4) { text-wrap: balance; }
-  p { text-wrap: pretty; }
-  .tabular, td, time { font-variant-numeric: tabular-nums; }
-}
+${toCss(base, false)}
 `,
 );
 
-// shadcn registry item: `npx shadcn add https://design.afiefabd.com/r/afief.json`
-// installs the theme and motion utilities into any shadcn app.
 const registryItem = {
   $schema: "https://ui.shadcn.com/schema/registry-item.json",
   name: "afief",
@@ -220,11 +244,13 @@ const registryItem = {
   description: "Tokens, type scale and Emil-style motion utilities.",
   dependencies: ["@fontsource-variable/inter", "@fontsource-variable/jetbrains-mono"],
   cssVars: {
-    theme: { ...themeInline, ...themeStatic, ...shared },
-    light: themed("light"),
+    theme: { ...themeInline, ...themeStatic },
+    // Shared values go to :root too: Tailwind drops theme variables no utility reads,
+    // and the motion classes read these only through var().
+    light: { ...shared, ...themed("light") },
     dark: themed("dark"),
   },
-  css: motion,
+  css: { ...motion, ...base },
 };
 out("registry/afief.json", JSON.stringify(registryItem, null, 2) + "\n");
 out(
@@ -321,8 +347,11 @@ const argb = (v: string) => {
   const h = (x: number) => Math.round(x * 255).toString(16).padStart(2, "0").toUpperCase();
   return `Color(0x${h(c.a)}${h(c.r)}${h(c.g)}${h(c.b)})`;
 };
-const kotlinColors = (theme: t.Theme) =>
-  (Object.keys(t.color[theme]) as t.ColorToken[]).map((k) => `    val ${camel(k)} = ${argb(t.color[theme][k])}`).join("\n");
+const colorKeys = Object.keys(t.color.light) as t.ColorToken[];
+const kotlinPalette = (theme: t.Theme) => colorKeys.map((k) => `    ${camel(k)} = ${argb(t.color[theme][k])},`).join("\n");
+// Compose springs take stiffness and damping ratio; convert from Apple's duration + bounce.
+const kotlinSpring = ({ duration, bounce }: { duration: number; bounce: number }) =>
+  `spring<Float>(dampingRatio = ${n(1 - bounce)}f, stiffness = ${n((2 * Math.PI / duration) ** 2)}f)`;
 
 out(
   "dist/native/Tokens.kt",
@@ -331,18 +360,28 @@ out(
 package design.afief
 
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
-object LightColors {
-${kotlinColors("light")}
-}
+data class DsColors(
+${colorKeys.map((k) => `    val ${camel(k)}: Color,`).join("\n")}
+)
 
-object DarkColors {
-${kotlinColors("dark")}
-}
+val LightColors = DsColors(
+${kotlinPalette("light")}
+)
+
+val DarkColors = DsColors(
+${kotlinPalette("dark")}
+)
+
+@Composable
+fun dsColors(): DsColors = if (isSystemInDarkTheme()) DarkColors else LightColors
 
 object DsText {
 ${Object.entries(t.text)
@@ -361,6 +400,7 @@ ${Object.entries(t.radii).map(([k, v]) => `    val ${camel(k.replace(/^(\d)/, "x
 object DsMotion {
 ${Object.entries(t.duration).map(([k, v]) => `    const val ${k} = ${v}`).join("\n")}
 ${Object.entries(t.ease).map(([k, p]) => `    val ease${camel("-" + k)} = CubicBezierEasing(${p.map((x) => `${x}f`).join(", ")})`).join("\n")}
+${Object.entries(t.spring).map(([k, sp]) => `    val ${k} = ${kotlinSpring(sp)}`).join("\n")}
     const val pressScale = ${t.pressScale}f
     const val enterScale = ${t.enterScale}f
 }

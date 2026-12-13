@@ -1,82 +1,114 @@
-// Finds design-system violations that can be matched in code, in any app.
-//   node scripts/check.ts [dir ...]     (defaults to the current folder)
-// Exits 1 when it finds anything, so it can run in CI or a pre-commit hook.
+// Exits 1 on any finding so CI and pre-commit hooks can block on it.
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";
 
-type Check = { id: string; pattern: RegExp; why: string; exts: string[] };
+// A per-line check is a pattern. A check that needs context across lines reads the
+// whole file and returns the 0-based line indexes it flags.
+type Check = { id: string; why: string; exts: string[] } & ({ line: RegExp } | { file: (text: string) => number[] });
 
 const web = [".css", ".scss", ".tsx", ".jsx", ".ts", ".js", ".vue", ".svelte", ".html"];
+const slowMs = String.raw`(30[1-9]|3[1-9]\d|[4-9]\d\d|\d{4,})ms`;
+const slowS = String.raw`(0?\.(3[1-9]|[4-9])\d*|[1-9]\d*(\.\d+)?)s`;
+
 const checks: Check[] = [
   {
     id: "transition-all",
-    pattern: /transition(-property)?:\s*all\b|\btransition-all\b|transition=\{\{[^}]*all/,
+    line: /transition(-property)?:\s*all\b|\btransition-all\b|transition=\{\{[^}]*all/,
     why: "Name the exact properties. `all` animates layout and colour you didn't mean to.",
     exts: web,
   },
   {
     id: "ease-in",
-    pattern: /\bease-in\b(?!-out)|easeIn\b(?!Out)|cubic-bezier\(0\.(4|5)2?, 0, 1, 1\)/,
+    line: /\bease-in\b(?!-out)|easeIn\b(?!Out)|cubic-bezier\(0\.(4|5)2?, 0, 1, 1\)/,
     why: "ease-in starts slow, so UI feels late. Use var(--ease-out) or ease-in-out for on-screen movement.",
     exts: web,
   },
   {
     id: "scale-zero",
-    pattern: /scale\(0\)|\bscale-0\b|scale:\s*0[,\s}]/,
+    line: /scale\(0\)|\bscale-0\b|scale:\s*0\s*[,;}]/,
     why: "Nothing appears from nothing. Enter from scale(var(--enter-scale)) with opacity 0.",
     exts: web,
   },
   {
     id: "slow-ui-motion",
-    pattern: /\bduration-(3[5-9]\d|[4-9]\d\d|\d{4,})\b|transition[^;]*\b(3[5-9]\d|[4-9]\d\d|\d{4,})ms|duration:\s*(0\.[4-9]\d*|[1-9])\b/,
+    line: new RegExp(
+      [
+        String.raw`\bduration-(30[1-9]|3[1-9]\d|[4-9]\d\d|\d{4,})\b`,
+        String.raw`\bduration-\[${slowMs}\]`,
+        String.raw`(transition|animation)[^;]*\b${slowMs}`,
+        String.raw`(transition|animation)[^;]*(?<![\w.])${slowS}\b`,
+        String.raw`duration:\s*(0?\.(3[1-9]|[4-9])\d*|[1-9])\b`,
+      ].join("|"),
+    ),
     why: "Product UI motion stays at or under 300ms. Use a --duration-* token.",
     exts: web,
   },
   {
     id: "raw-color",
-    pattern: /(?<![\w-])#[0-9a-fA-F]{3,8}\b(?![\w-])|\brgba?\(\s*\d|\bhsla?\(\s*\d|\b(bg|text|border|ring|fill|stroke)-(red|blue|green|gray|slate|zinc|neutral|stone|indigo|violet|purple|pink|rose|orange|amber|yellow|lime|emerald|teal|cyan|sky)-\d{2,3}\b/,
+    line: /(?<![\w-])#[0-9a-fA-F]{3,8}\b(?![\w-])|\b(rgba?|hsla?|oklch|oklab|lab|lch)\(\s*[\d.]|\b(bg|text|border|ring|fill|stroke|outline|from|to|via)-(red|blue|green|gray|slate|zinc|neutral|stone|indigo|violet|purple|pink|rose|orange|amber|yellow|lime|emerald|teal|cyan|sky)-\d{2,3}\b/,
     why: "Use a semantic token (bg-primary, text-muted-foreground) so both themes stay right.",
     exts: web,
   },
   {
     id: "hover-on-touch",
-    pattern: /(?<!@media \(hover: hover\)[^{]*\{[^}]*):hover\s*\{[^}]*transform/,
+    file: (text) => {
+      // Blank out @media (hover: hover) blocks, keeping newlines so line numbers hold.
+      let masked = text;
+      for (const m of text.matchAll(/@media[^{]*\(hover:\s*hover\)[^{]*\{/g)) {
+        let depth = 0;
+        let end = m.index;
+        for (; end < text.length; end++) {
+          if (text[end] === "{") depth++;
+          else if (text[end] === "}" && --depth === 0) break;
+        }
+        masked = masked.slice(0, m.index) + text.slice(m.index, end + 1).replace(/[^\n]/g, " ") + masked.slice(end + 1);
+      }
+      return [...masked.matchAll(/:hover[^{]*\{[^}]*\btransform\s*:/g)].map(
+        (m) => masked.slice(0, m.index).split("\n").length - 1,
+      );
+    },
     why: "Hover transforms fire on tap. Wrap them in @media (hover: hover) and (pointer: fine).",
     exts: [".css", ".scss"],
   },
 ];
 
-const skipDirs = new Set(["node_modules", ".git", "dist", "build", ".next", ".output", "registry", "mocks", ".beads"]);
-// A line that ends with this comment is allowed through, with the reason written after it.
+const args = process.argv.slice(2);
+const skip = new Set([
+  "node_modules",
+  ".git",
+  "dist",
+  "build",
+  ".next",
+  ".output",
+  ...args.filter((a) => a.startsWith("--skip=")).flatMap((a) => a.slice(7).split(",")),
+]);
 const allow = /design-ok:/;
 
-function* walk(dir: string): Generator<string> {
-  for (const name of readdirSync(dir)) {
-    if (skipDirs.has(name)) continue;
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) yield* walk(path);
-    else if (path !== import.meta.filename) yield path;
+function* walk(path: string): Generator<string> {
+  if (!statSync(path).isDirectory()) {
+    if (path !== import.meta.filename) yield path;
+    return;
   }
+  for (const name of readdirSync(path)) if (!skip.has(name)) yield* walk(join(path, name));
 }
 
-const roots = process.argv.slice(2);
+const roots = args.filter((a) => !a.startsWith("--"));
 let found = 0;
-for (const rootDir of roots.length ? roots : ["."]) {
-  for (const file of walk(resolve(rootDir))) {
-    const ext = extname(file);
-    const active = checks.filter((c) => c.exts.includes(ext));
+for (const root of roots.length ? roots : ["."]) {
+  for (const file of walk(resolve(root))) {
+    const active = checks.filter((c) => c.exts.includes(extname(file)));
     if (!active.length) continue;
-    readFileSync(file, "utf8")
-      .split("\n")
-      .forEach((line, i) => {
-        if (allow.test(line)) return;
-        for (const c of active) {
-          if (!c.pattern.test(line)) continue;
-          found++;
-          console.log(`${relative(".", file)}:${i + 1}  ${c.id}  ${c.why}\n    ${line.trim().slice(0, 140)}`);
-        }
-      });
+    const text = readFileSync(file, "utf8");
+    const lines = text.split("\n");
+    for (const c of active) {
+      const hits = "line" in c ? lines.flatMap((l, i) => (c.line.test(l) ? [i] : [])) : c.file(text);
+      for (const i of hits) {
+        if (allow.test(lines[i])) continue;
+        found++;
+        console.log(`${relative(".", file)}:${i + 1}  ${c.id}  ${c.why}\n    ${lines[i].trim().slice(0, 140)}`);
+      }
+    }
   }
 }
 

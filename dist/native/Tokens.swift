@@ -4,7 +4,7 @@ import UIKit
 
 enum DS {
   enum Colors {
-    static let background = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.0362, green: 0.0393, blue: 0.048, alpha: 1) : UIColor(red: 0.9856, green: 0.9908, blue: 1, alpha: 1) })
+    static let background = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.0362, green: 0.0393, blue: 0.048, alpha: 1) : UIColor(red: 0.9876, green: 0.9908, blue: 0.9993, alpha: 1) })
     static let foreground = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.9489, green: 0.954, blue: 0.9681, alpha: 1) : UIColor(red: 0.0959, green: 0.0994, blue: 0.109, alpha: 1) })
     static let card = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.0636, green: 0.0669, blue: 0.0761, alpha: 1) : UIColor(red: 1, green: 1, blue: 1, alpha: 1) })
     static let cardForeground = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.9489, green: 0.954, blue: 0.9681, alpha: 1) : UIColor(red: 0.0959, green: 0.0994, blue: 0.109, alpha: 1) })
@@ -20,8 +20,8 @@ enum DS {
     static let accent = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.1213, green: 0.1249, blue: 0.1349, alpha: 1) : UIColor(red: 0.9241, green: 0.9293, blue: 0.9433, alpha: 1) })
     static let accentForeground = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.9489, green: 0.954, blue: 0.9681, alpha: 1) : UIColor(red: 0.0959, green: 0.0994, blue: 0.109, alpha: 1) })
     static let destructive = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.8471, green: 0.3589, blue: 0.3389, alpha: 1) : UIColor(red: 0.7451, green: 0.1339, blue: 0.1637, alpha: 1) })
-    static let success = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.356, green: 0.7588, blue: 0.5178, alpha: 1) : UIColor(red: 0, green: 0.4685, blue: 0.216, alpha: 1) })
-    static let warning = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.8252, green: 0.622, blue: 0.3237, alpha: 1) : UIColor(red: 0.5388, green: 0.3237, blue: 0, alpha: 1) })
+    static let success = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.356, green: 0.7588, blue: 0.5178, alpha: 1) : UIColor(red: 0.0016, green: 0.4536, blue: 0.2526, alpha: 1) })
+    static let warning = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.8252, green: 0.622, blue: 0.3237, alpha: 1) : UIColor(red: 0.5095, green: 0.3387, blue: 0.0038, alpha: 1) })
     static let border = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.1802, green: 0.1841, blue: 0.1946, alpha: 1) : UIColor(red: 0.8724, green: 0.8775, blue: 0.8914, alpha: 1) })
     static let input = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.2301, green: 0.234, blue: 0.245, alpha: 1) : UIColor(red: 0.8289, green: 0.834, blue: 0.8477, alpha: 1) })
     static let ring = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.342, green: 0.3985, blue: 0.8265, alpha: 1) : UIColor(red: 0.2968, green: 0.3389, blue: 0.8293, alpha: 1) })
