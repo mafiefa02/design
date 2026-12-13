@@ -1,13 +1,44 @@
 {
-  "name": "@afief/design",
+  "name": "@afiefabd/design",
   "version": "0.1.0",
-  "private": true,
-  "type": "module",
   "description": "Afief's design system: tokens, rules, and agent skill for web and native apps.",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://design.afiefabd.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mafiefa02/design.git"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "DESIGN.md",
+    "skill"
+  ],
+  "exports": {
+    "./tokens.css": "./dist/tokens.css",
+    "./tailwind.css": "./dist/tailwind.css",
+    "./base.css": "./dist/base.css",
+    "./motion.css": "./dist/motion.css",
+    "./tokens.json": "./dist/tokens.json",
+    "./native/Tokens.swift": "./dist/native/Tokens.swift",
+    "./native/Tokens.kt": "./dist/native/Tokens.kt",
+    "./DESIGN.md": "./DESIGN.md",
+    "./SKILL.md": "./skill/SKILL.md",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "design-check": "bin/check.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "tokens": "node scripts/generate.ts",
-    "check": "node scripts/check.ts --skip=mocks,tokens,registry",
-    "type-check": "tsc --noEmit"
+    "check": "node scripts/check.ts --skip=mocks,tokens,registry,bin",
+    "type-check": "tsc --noEmit",
+    "build:bin": "tsc -p tsconfig.bin.json",
+    "prepack": "pnpm tokens && pnpm build:bin"
   },
   "devDependencies": {
     "@types/culori": "^4.0.0",

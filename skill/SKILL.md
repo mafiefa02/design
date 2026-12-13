@@ -5,15 +5,15 @@ description: Afief's design system. Use before building, changing, or reviewing 
 
 # Afief design system
 
-The rules live in `DESIGN.md` and the values in `tokens/tokens.ts` of https://github.com/mafiefa02/design. Read `DESIGN.md` in full before writing UI. Never guess a value the tokens already define.
+The rules live in `DESIGN.md` and the values in `tokens/tokens.ts` of https://github.com/mafiefa02/design. With the package installed, read `node_modules/@afiefabd/design/DESIGN.md`. Read `DESIGN.md` in full before writing UI. Never guess a value the tokens already define.
 
 ## Set up an app
 
 | Stack | Do this |
 | --- | --- |
 | shadcn/ui (Tailwind v4) | `npx shadcn@latest add https://design.afiefabd.com/r/afief.json`. It writes the theme, base styles, type scale and motion utilities into the app's CSS. |
-| Tailwind without shadcn | Copy `dist/tokens.css` and `dist/tailwind.css`, then `@import "./tailwind.css";` after `@import "tailwindcss";`. |
-| UI SDK, Effect UI, plain CSS | Copy `dist/tokens.css`, `dist/base.css` and `dist/motion.css`. Style parts through `data-*` state attributes with the `pop`, `dialog`, `sheet`, `fade`, `press` classes. |
+| Tailwind without shadcn | `pnpm add @afiefabd/design`, then `@import "@afiefabd/design/tailwind.css";` and `@import "@afiefabd/design/base.css";` after `@import "tailwindcss";`. |
+| UI SDK, Effect UI, plain CSS | `pnpm add @afiefabd/design`, then import `@afiefabd/design/tokens.css`, `/base.css` and `/motion.css`. Style parts through `data-*` state attributes with the `pop`, `dialog`, `sheet`, `fade`, `press` classes. |
 | SwiftUI | Copy `dist/native/Tokens.swift`. Use `DS.Colors`, `DS.Space`, `DS.Radius`, `DS.Motion`. |
 | Jetpack Compose | Copy `dist/native/Tokens.kt` and change its `package` line. Read colors with `dsColors()`. |
 
@@ -24,7 +24,7 @@ Web fonts are not installed by any of the above. Add `@fontsource-variable/inter
 1. **Reuse first.** Use a shadcn/ui component when one exists. When none does, stop and ask Afief to run `/pick-ui-library`.
 2. **Mock non-trivial UI first.** Any new screen, layout, or copy change: build 2–3 distinct mocks (the `mock` skill), show screenshots, stop for a pick.
 3. **Build with tokens only.** Semantic color names (`bg-primary`, `text-muted-foreground`), the type scale, `--duration-*` and `--ease-*`. No raw hex, no palette colors like `bg-blue-500`.
-4. **Check.** Run `node <design-repo>/scripts/check.ts src` (add `--skip=dir,dir` for folders to ignore). Fix every hit, or end the line with `/* design-ok: <reason> */`.
+4. **Check.** Run `pnpm exec design-check src` (or `node <design-repo>/scripts/check.ts src`) (add `--skip=dir,dir` for folders to ignore). Fix every hit, or end the line with `/* design-ok: <reason> */`.
 5. **Stress it.** After a big UI change run `/break-ui`. After motion work, ask Afief to run `/review-animations`.
 
 ## When Afief corrects a design

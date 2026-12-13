@@ -16,7 +16,7 @@ The feel: Linear's calm, dense precision, with Emil Kowalski's motion. Quiet sur
 - **Rule. Web UI starts from `shadcn/ui`.** If no shadcn component covers the need, stop and ask Afief to run `/pick-ui-library`. Headless behavior can come from UI SDK or Effect UI; style it with these tokens.
   Why: one component source keeps behavior and look consistent across apps.
   <!-- 2026-12-13, from his CLAUDE.md: "shadcn/ui is my default UI component registry" -->
-- **Spec.** Install the theme with `npx shadcn@latest add https://design.afiefabd.com/r/afief.json` plus the two web fonts, or copy `dist/` (see `skill/SKILL.md`).
+- **Spec.** Install the theme with `npx shadcn@latest add https://design.afiefabd.com/r/afief.json` plus the two web fonts, or `pnpm add @afiefabd/design` (see `skill/SKILL.md`).
 - **Spec.** Icons are Lucide at 16px with `strokeWidth={1.5}` beside 13px text, colored with `currentColor`.
 
 ## Color
@@ -255,5 +255,5 @@ Anatomy for the pieces every app uses.
 - **Rule. Follow the `better-*` skills** for layout, type, color, copy, accessibility and surfaces; Emil's skills for motion. Apply them yourself while building; they are not an extra review step for Afief.
   Why: they hold the exact values he trusts, so agents don't fall back on their own defaults.
   <!-- 2026-12-13, from his CLAUDE.md: "Follow the guides in the better-* skills" · 2026-11-20: "I think I just want to use the principles stated in `better-*` skills" -->
-- **Spec.** Run `node <design-repo>/scripts/check.ts <src>` before you finish. Fix every hit, or mark the line `/* design-ok: <reason> */`.
+- **Spec.** Run `pnpm exec design-check src` before you finish. Fix every hit, or mark the line `/* design-ok: <reason> */`.
 - **Spec.** When Afief corrects a design, run `/learn-taste` at the end of the session and add the approved rules here.

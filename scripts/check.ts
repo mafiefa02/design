@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 // Exits 1 on any finding so CI and pre-commit hooks can block on it.
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
