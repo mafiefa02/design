@@ -1,6 +1,6 @@
 {
   "name": "@afiefabd/design",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Afief's design system: tokens, rules, and agent skill for web and native apps.",
   "license": "MIT",
   "type": "module",
@@ -20,6 +20,7 @@
     "./tailwind.css": "./dist/tailwind.css",
     "./base.css": "./dist/base.css",
     "./motion.css": "./dist/motion.css",
+    "./fonts/*": "./dist/fonts/*",
     "./tokens.json": "./dist/tokens.json",
     "./native/Tokens.swift": "./dist/native/Tokens.swift",
     "./native/Tokens.kt": "./dist/native/Tokens.kt",
@@ -28,6 +29,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
+    "design": "bin/design.js",
     "design-check": "bin/check.js"
   },
   "publishConfig": {

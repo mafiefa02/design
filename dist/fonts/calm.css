@@ -1,0 +1,12 @@
+/* Generated from tokens/tokens.ts. Do not edit. */
+:root:root {
+  --font-sans: "DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --heading-weight: 700;
+  --font-tracking: 0em;
+  --heading-tracking: -0.006em;
+}

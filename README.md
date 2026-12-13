@@ -14,18 +14,20 @@ Afief's design system for web and native apps: Linear's calm density, Emil Kowal
 ## Use it in an app
 
 ```sh
-pnpm add @afiefabd/design @fontsource-variable/inter @fontsource-variable/jetbrains-mono
+pnpm add @afiefabd/design
+pnpm exec design fonts jakarta   # or bricolage, calm; no name lists them
 ```
 
+`design fonts` installs the preset's fonts and writes `src/styles/fonts.css`. Run it again to switch.
+
 ```css
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/jetbrains-mono";
 @import "tailwindcss";
 @import "@afiefabd/design/tailwind.css";
 @import "@afiefabd/design/base.css";
+@import "./fonts.css";
 ```
 
-Lint the app with `pnpm exec design-check src`. Agents read `node_modules/@afiefabd/design/DESIGN.md`.
+Lint the app with `pnpm exec design check src`. Agents read `node_modules/@afiefabd/design/DESIGN.md`.
 
 ## Work on it
 

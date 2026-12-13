@@ -17,14 +17,14 @@ The rules live in `DESIGN.md` and the values in `tokens/tokens.ts` of https://gi
 | SwiftUI | Copy `dist/native/Tokens.swift`. Use `DS.Colors`, `DS.Space`, `DS.Radius`, `DS.Motion`. |
 | Jetpack Compose | Copy `dist/native/Tokens.kt` and change its `package` line. Read colors with `dsColors()`. |
 
-Web fonts are not installed by any of the above. Add `@fontsource-variable/inter` and `@fontsource-variable/jetbrains-mono`, and import both at the top of the app's global CSS.
+Web fonts are not installed by any of the above. Run `pnpm exec design fonts <preset>` (default `jakarta`) and import the `fonts.css` it writes after the design system's CSS.
 
 ## Workflow
 
 1. **Reuse first.** Use a shadcn/ui component when one exists. When none does, stop and ask Afief to run `/pick-ui-library`.
 2. **Mock non-trivial UI first.** Any new screen, layout, or copy change: build 2–3 distinct mocks (the `mock` skill), show screenshots, stop for a pick.
 3. **Build with tokens only.** Semantic color names (`bg-primary`, `text-muted-foreground`), the type scale, `--duration-*` and `--ease-*`. No raw hex, no palette colors like `bg-blue-500`.
-4. **Check.** Run `pnpm exec design-check src` (or `node <design-repo>/scripts/check.ts src`) (add `--skip=dir,dir` for folders to ignore). Fix every hit, or end the line with `/* design-ok: <reason> */`.
+4. **Check.** Run `pnpm exec design check src` (or `node <design-repo>/scripts/check.ts src`) (add `--skip=dir,dir` for folders to ignore). Fix every hit, or end the line with `/* design-ok: <reason> */`.
 5. **Stress it.** After a big UI change run `/break-ui`. After motion work, ask Afief to run `/review-animations`.
 
 ## When Afief corrects a design

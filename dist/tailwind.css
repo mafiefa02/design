@@ -59,45 +59,45 @@
   --radius-xl: 0.75rem;
   --radius-2xl: 1rem;
   --radius-full: 9999px;
-  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 650;
+  --font-weight-bold: 700;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --font-weight-regular: 400;
-  --font-weight-medium: 510;
-  --font-weight-semibold: 590;
-  --font-weight-bold: 680;
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1.455;
-  --text-2xs--letter-spacing: 0.01em;
+  --text-2xs--letter-spacing: calc(0.01em + var(--font-tracking));
   --text-xs: 0.75rem;
   --text-xs--line-height: 1.333;
-  --text-xs--letter-spacing: 0em;
+  --text-xs--letter-spacing: calc(0em + var(--font-tracking));
   --text-sm: 0.8125rem;
   --text-sm--line-height: 1.538;
-  --text-sm--letter-spacing: 0em;
+  --text-sm--letter-spacing: calc(0em + var(--font-tracking));
   --text-base: 0.875rem;
   --text-base--line-height: 1.571;
-  --text-base--letter-spacing: -0.003em;
+  --text-base--letter-spacing: calc(-0.003em + var(--font-tracking));
   --text-lg: 1rem;
   --text-lg--line-height: 1.5;
-  --text-lg--letter-spacing: -0.006em;
+  --text-lg--letter-spacing: calc(-0.006em + var(--font-tracking));
   --text-xl: 1.25rem;
   --text-xl--line-height: 1.4;
-  --text-xl--letter-spacing: -0.012em;
+  --text-xl--letter-spacing: calc(-0.012em + var(--heading-tracking));
   --text-2xl: 1.5rem;
   --text-2xl--line-height: 1.333;
-  --text-2xl--letter-spacing: -0.016em;
+  --text-2xl--letter-spacing: calc(-0.016em + var(--heading-tracking));
   --text-3xl: 2rem;
   --text-3xl--line-height: 1.25;
-  --text-3xl--letter-spacing: -0.02em;
+  --text-3xl--letter-spacing: calc(-0.02em + var(--heading-tracking));
   --text-4xl: 3rem;
   --text-4xl--line-height: 1.083;
-  --text-4xl--letter-spacing: -0.024em;
+  --text-4xl--letter-spacing: calc(-0.024em + var(--heading-tracking));
   --text-5xl: 4rem;
   --text-5xl--line-height: 1.063;
-  --text-5xl--letter-spacing: -0.028em;
+  --text-5xl--letter-spacing: calc(-0.028em + var(--heading-tracking));
 }
 
 @utility shadow-raised {
@@ -224,6 +224,12 @@
   }
 }
 
+@utility heading {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  font-size-adjust: none;
+}
+
 @layer base {
   :root {
     color-scheme: light;
@@ -236,7 +242,7 @@
   }
   html {
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01";
+    font-size-adjust: 0.546;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
@@ -254,6 +260,12 @@
     color: var(--foreground);
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
+    letter-spacing: var(--text-sm--letter-spacing);
+  }
+  :is(h1, h2) {
+    font-family: var(--font-heading);
+    font-weight: var(--heading-weight);
+    font-size-adjust: none;
   }
   :is(h1, h2, h3, h4) {
     text-wrap: balance;

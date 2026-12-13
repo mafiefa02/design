@@ -45,7 +45,11 @@ The feel: Linear's calm, dense precision, with Emil Kowalski's motion. Quiet sur
 
 ## Typography
 
-- **Spec. Inter Variable for UI, JetBrains Mono for code,** with `cv11` and `ss01` on. Weights: 400 body, 510 medium (labels, buttons, emphasis), 590 semibold (headings), 680 bold (rare). Never under 400 below 18px.
+- **Rule. Plus Jakarta Sans is the default voice.** Fonts come as presets: a body font for text and controls, and a heading font for page and section titles. `jakarta` (default) uses Plus Jakarta Sans for both; `bricolage` puts Bricolage Grotesque on headings; `calm` is Manrope headings over DM Sans. Pick one with `pnpm exec design fonts <preset>`; don't set `font-family` by hand.
+  Why: one font keeps pages light and nothing clashes, and Jakarta's bold headings already carry character. The presets keep each font's own weights and spacing, which a bare `font-family` swap loses.
+  <!-- 2026-12-13: "I hate the font in our design system. Can we adjust our design system such that we can choose fonts?" · "Let the default be Plus Jakarta Sans. The preset should allow a separate heading font." · "Default A, ship D and E as well" -->
+- **Spec. Weights and spacing come from the preset.** Jakarta: 400 body, 500 medium (labels, buttons), 650 semibold, 700 bold, +0.012em spacing on text up to 16px so small UI text doesn't crowd. Never under 400 below 18px. Text is scaled to one x-height (`font-size-adjust: 0.546`) so 13px reads the same in every preset. Code uses JetBrains Mono.
+- **Spec. The heading font is for titles 20px and up.** `h1` and `h2` get it automatically; anything else opts in with `heading`. Dialog, card and menu titles stay in the body font at `font-semibold`, so dense screens stay calm.
 - **Spec. App UI is 13px (`text-sm`).** This is a dense professional tool, the reason `better-typography` accepts below its 14px default. Long-form reading (docs, articles) uses `text-base` or `text-lg` with a 60–75 character measure.
 
   | Token | Size / line-height | Use |
@@ -255,5 +259,5 @@ Anatomy for the pieces every app uses.
 - **Rule. Follow the `better-*` skills** for layout, type, color, copy, accessibility and surfaces; Emil's skills for motion. Apply them yourself while building; they are not an extra review step for Afief.
   Why: they hold the exact values he trusts, so agents don't fall back on their own defaults.
   <!-- 2026-12-13, from his CLAUDE.md: "Follow the guides in the better-* skills" · 2026-11-20: "I think I just want to use the principles stated in `better-*` skills" -->
-- **Spec.** Run `pnpm exec design-check src` before you finish. Fix every hit, or mark the line `/* design-ok: <reason> */`.
+- **Spec.** Run `pnpm exec design check src` before you finish. Fix every hit, or mark the line `/* design-ok: <reason> */`.
 - **Spec.** When Afief corrects a design, run `/learn-taste` at the end of the session and add the approved rules here.

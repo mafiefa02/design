@@ -53,6 +53,12 @@ const checks: Check[] = [
     exts: web,
   },
   {
+    id: "raw-font-family",
+    line: /font-family:\s*(?!var\(|inherit\b|unset\b|initial\b)\S|fontFamily:\s*["'`]|\bfont-\[['"]/,
+    why: "Fonts come from the preset (`design fonts <preset>`). Use font-sans, font-mono or `heading`.",
+    exts: web,
+  },
+  {
     id: "fixed-control-height",
     file: (text) =>
       text.split("\n").flatMap((line, i) =>

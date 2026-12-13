@@ -132,13 +132,47 @@ export const contrastPairs: [fg: ColorToken, bg: ColorToken, min: number][] = [
   ["ring", "background", 3],
 ];
 
-export const font = {
-  sans: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
-  mono: '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace',
+// A preset is a whole type voice: body font for text and controls, heading font for
+// page and section titles (20px and up). Weights and tracking travel with the font
+// because each family looks right at different values.
+// Tracking is added to the type scale's own tracking: `body` on sizes up to `lg`,
+// `heading` on `xl` and up.
+type Face = { family: string; pkg: string };
+export type FontPreset = {
+  label: string;
+  body: Face & { weight: { regular: number; medium: number; semibold: number; bold: number }; tracking: number };
+  heading: Face & { weight: number; tracking: number };
 };
 
-// Variable-font weights between the usual steps read crisper at small sizes.
-export const weight = { regular: 400, medium: 510, semibold: 590, bold: 680 };
+const jakarta: Face = { family: '"Plus Jakarta Sans Variable", "Plus Jakarta Sans"', pkg: "@fontsource-variable/plus-jakarta-sans" };
+const jakartaBody = { ...jakarta, weight: { regular: 400, medium: 500, semibold: 650, bold: 700 }, tracking: 0.012 };
+
+export const fontPresets = {
+  jakarta: { label: "Plus Jakarta Sans for everything", body: jakartaBody, heading: { ...jakarta, weight: 700, tracking: -0.006 } },
+  bricolage: {
+    label: "Bricolage Grotesque headings, Plus Jakarta Sans text",
+    body: jakartaBody,
+    heading: { family: '"Bricolage Grotesque Variable", "Bricolage Grotesque"', pkg: "@fontsource-variable/bricolage-grotesque", weight: 650, tracking: -0.006 },
+  },
+  calm: {
+    label: "Manrope headings, DM Sans text",
+    body: { family: '"DM Sans Variable", "DM Sans"', pkg: "@fontsource-variable/dm-sans", weight: { regular: 400, medium: 500, semibold: 600, bold: 700 }, tracking: 0 },
+    heading: { family: '"Manrope Variable", "Manrope"', pkg: "@fontsource-variable/manrope", weight: 700, tracking: -0.006 },
+  },
+} satisfies Record<string, FontPreset>;
+export type FontPresetName = keyof typeof fontPresets;
+export const defaultFontPreset: FontPresetName = "jakarta";
+
+export const font = {
+  fallback: "ui-sans-serif, system-ui, sans-serif",
+  mono: '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace',
+  monoPkg: "@fontsource-variable/jetbrains-mono",
+  // Every preset's text is scaled to this x-height, so 13px reads as 13px in any font
+  // and the control sizes stay right. Headings keep their natural size.
+  xHeight: 0.546,
+};
+
+export const weight = fontPresets[defaultFontPreset].body.weight;
 
 // [size px, line-height px, letter-spacing em]. App UI text defaults to `sm`.
 export const text: Record<string, [size: number, leading: number, tracking: number]> = {

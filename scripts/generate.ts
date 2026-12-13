@@ -56,17 +56,30 @@ const touchVars: Rules = {
   },
 };
 
-// Type and weight scale go into plain CSS too, so stacks without Tailwind get them.
-const typeVars = (): Record<string, string> => ({
-  ...Object.fromEntries(Object.entries(t.weight).map(([k, v]) => [`font-weight-${k}`, String(v)])),
-  ...Object.fromEntries(
+// Everything a font preset changes. The default preset is baked into tokens.css;
+// dist/fonts/<name>.css overrides these same variables.
+const fontVars = (name: t.FontPresetName): Record<string, string> => {
+  const { body, heading } = t.fontPresets[name];
+  return {
+    "font-sans": `${body.family}, ${t.font.fallback}`,
+    "font-heading": `${heading.family}, ${t.font.fallback}`,
+    ...Object.fromEntries(Object.entries(body.weight).map(([k, v]) => [`font-weight-${k}`, String(v)])),
+    "heading-weight": String(heading.weight),
+    "font-tracking": `${body.tracking}em`,
+    "heading-tracking": `${heading.tracking}em`,
+  };
+};
+
+const headingFrom = 20;
+// Type scale goes into plain CSS too, so stacks without Tailwind get it.
+const typeVars = (): Record<string, string> =>
+  Object.fromEntries(
     Object.entries(t.text).flatMap(([k, [size, leading, tracking]]) => [
       [`text-${k}`, rem(size)],
       [`text-${k}--line-height`, String(+(leading / size).toFixed(3))],
-      [`text-${k}--letter-spacing`, `${tracking}em`],
+      [`text-${k}--letter-spacing`, `calc(${tracking}em + var(--${size >= headingFrom ? "heading" : "font"}-tracking))`],
     ]),
-  ),
-});
+  );
 
 const shared: Record<string, string> = {
   ...controlVars("fine"),
@@ -74,7 +87,7 @@ const shared: Record<string, string> = {
   "control-leading": String(t.controlText.leading),
   radius: rem(t.radii.lg),
   ...Object.fromEntries(Object.entries(t.radii).map(([k, v]) => [`radius-${k}`, v === 9999 ? "9999px" : rem(v)])),
-  "font-sans": t.font.sans,
+  ...fontVars(t.defaultFontPreset),
   "font-mono": t.font.mono,
   ...Object.fromEntries(Object.entries(t.ease).map(([k, v]) => [`ease-${k}`, bezier(v)])),
   ...Object.fromEntries(Object.entries(t.duration).map(([k, v]) => [`duration-${k}`, `${v}ms`])),
@@ -196,6 +209,15 @@ const motion: Rules = {
   },
 };
 
+const headingStyle: Rules = {
+  "font-family": "var(--font-heading)",
+  "font-weight": "var(--heading-weight)",
+  "font-size-adjust": "none",
+};
+
+// For a title that isn't an h1/h2, or to opt a big number into the heading face.
+const typeUtils: Rules = { "@utility heading": headingStyle };
+
 const base: Rules = {
   "@layer base": {
     ":root": { "color-scheme": "light" },
@@ -203,7 +225,7 @@ const base: Rules = {
     "*": { "border-color": "var(--border)" },
     html: {
       "font-family": "var(--font-sans)",
-      "font-feature-settings": '"cv11", "ss01"',
+      "font-size-adjust": String(t.font.xHeight),
       "-webkit-font-smoothing": "antialiased",
       "-webkit-tap-highlight-color": "transparent",
       "-webkit-text-size-adjust": "100%",
@@ -221,7 +243,9 @@ const base: Rules = {
       color: "var(--foreground)",
       "font-size": "var(--text-sm)",
       "line-height": "var(--text-sm--line-height)",
+      "letter-spacing": "var(--text-sm--letter-spacing)",
     },
+    ":is(h1, h2)": headingStyle,
     ":is(h1, h2, h3, h4)": { "text-wrap": "balance" },
     p: { "text-wrap": "pretty" },
     ".tabular, td, time": { "font-variant-numeric": "tabular-nums" },
@@ -240,7 +264,7 @@ function toCss(rules: Rules, plain: boolean, indent = ""): string {
 }
 
 out("dist/motion.css", `/* Generated from tokens/tokens.ts. Do not edit. */\n${toCss(motion, true)}\n`);
-out("dist/base.css", `/* Generated from tokens/tokens.ts. Do not edit. */\n${toCss(base, true)}\n`);
+out("dist/base.css", `/* Generated from tokens/tokens.ts. Do not edit. */\n${toCss(base, true)}\n${toCss(typeUtils, true)}\n`);
 
 // ---- Tailwind v4 + shadcn ---------------------------------------------------
 
@@ -264,8 +288,9 @@ const themeInline: Record<string, string> = {
 // is a cycle and silently breaks the utility), so shared values are written out here.
 const themeStatic: Record<string, string> = {
   ...Object.fromEntries(Object.entries(t.radii).map(([k, v]) => [`radius-${k}`, v === 9999 ? "9999px" : rem(v)])),
-  "font-sans": t.font.sans,
+  "font-sans": fontVars(t.defaultFontPreset)["font-sans"],
   "font-mono": t.font.mono,
+  ...Object.fromEntries(Object.entries(t.fontPresets[t.defaultFontPreset].body.weight).map(([k, v]) => [`font-weight-${k}`, String(v)])),
   ...Object.fromEntries(Object.entries(t.ease).map(([k, v]) => [`ease-${k}`, bezier(v)])),
   ...typeVars(),
 };
@@ -289,6 +314,8 @@ ${block("@theme", themeStatic)}
 
 ${toCss(motion, false)}
 
+${toCss(typeUtils, false)}
+
 ${toCss(base, false)}
 `,
 );
@@ -299,7 +326,7 @@ const registryItem = {
   type: "registry:style",
   title: "Afief design system",
   description: "Tokens, type scale and Emil-style motion utilities.",
-  dependencies: ["@fontsource-variable/inter", "@fontsource-variable/jetbrains-mono"],
+  dependencies: [t.fontPresets[t.defaultFontPreset].body.pkg, t.fontPresets[t.defaultFontPreset].heading.pkg, t.font.monoPkg].filter((p, i, all) => all.indexOf(p) === i),
   cssVars: {
     theme: { ...themeInline, ...themeStatic },
     // Shared values go to :root too: Tailwind drops theme variables no utility reads,
@@ -307,8 +334,13 @@ const registryItem = {
     light: { ...shared, ...themed("light") },
     dark: themed("dark"),
   },
-  css: { ...touchVars, ...motion, ...base },
+  css: { ...touchVars, ...motion, ...typeUtils, ...base },
 };
+// `:root:root` so it wins over tokens.css and Tailwind's theme layer in any import order.
+for (const name of Object.keys(t.fontPresets) as t.FontPresetName[]) {
+  out(`dist/fonts/${name}.css`, `/* Generated from tokens/tokens.ts. Do not edit. */\n${block(":root:root", fontVars(name))}\n`);
+}
+
 out("registry/afief.json", JSON.stringify(registryItem, null, 2) + "\n");
 out(
   "registry.json",
@@ -336,6 +368,9 @@ out(
         t.themes.map((th) => [th, Object.fromEntries(Object.entries(t.color[th]).map(([k, v]) => [k, { oklch: v, hex: hex(v) }]))]),
       ),
       weight: t.weight,
+      font: t.font,
+      fontPresets: t.fontPresets,
+      defaultFontPreset: t.defaultFontPreset,
       text: Object.fromEntries(Object.entries(t.text).map(([k, [size, leading, tracking]]) => [k, { size, leading, tracking }])),
       spacing: Object.fromEntries(t.spacing.map((s) => [s, s * t.spacingUnit])),
       radius: t.radii,

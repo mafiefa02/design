@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": { "noEmit": false, "allowImportingTsExtensions": false, "outDir": "bin" },
-  "include": ["scripts/check.ts"]
+  "compilerOptions": { "noEmit": false, "rewriteRelativeImportExtensions": true, "outDir": "bin" },
+  "include": ["scripts/check.ts", "scripts/fonts.ts", "scripts/design.ts"]
 }
