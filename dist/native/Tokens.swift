@@ -74,6 +74,7 @@ enum DS {
     static let sm = CGFloat(36)
     static let md = CGFloat(44)
     static let lg = CGFloat(48)
+    static let row = CGFloat(44)
     static let minTarget = CGFloat(44)
   }
 

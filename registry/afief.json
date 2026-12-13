@@ -13,6 +13,7 @@
       "spacing-control-sm": "var(--control-sm)",
       "spacing-control": "var(--control-md)",
       "spacing-control-lg": "var(--control-lg)",
+      "spacing-control-row": "var(--control-row)",
       "spacing-target": "var(--min-target)",
       "color-background": "var(--background)",
       "color-foreground": "var(--foreground)",
@@ -98,6 +99,7 @@
       "control-sm": "24px",
       "control-md": "28px",
       "control-lg": "32px",
+      "control-row": "36px",
       "min-target": "48px",
       "radius": "0.5rem",
       "radius-sm": "0.25rem",
@@ -316,10 +318,14 @@
   },
   "css": {
     "@media (pointer: coarse)": {
-      ":root": {
+      ":root:root": {
         "--control-sm": "36px",
         "--control-md": "44px",
-        "--control-lg": "48px"
+        "--control-lg": "48px",
+        "--control-row": "44px"
+      },
+      "input, textarea, select": {
+        "font-size": "max(16px, 1em)"
       }
     },
     "@utility shadow-raised": {
@@ -332,7 +338,9 @@
     },
     "@utility hit": {
       "@media (pointer: coarse)": {
-        "position": "relative",
+        "&:where(:not(.absolute, .fixed, .sticky))": {
+          "position": "relative"
+        },
         "&::after": {
           "content": "\"\"",
           "position": "absolute",
@@ -467,11 +475,6 @@
       },
       "a": {
         "touch-action": "manipulation"
-      },
-      "@media (pointer: coarse)": {
-        "input, textarea, select": {
-          "font-size": "max(16px, 1em)"
-        }
       },
       "body": {
         "background": "var(--background)",

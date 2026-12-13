@@ -9,7 +9,9 @@
 }
 .hit {
   @media (pointer: coarse) {
-    position: relative;
+    &:where(:not(.absolute, .fixed, .sticky)) {
+      position: relative;
+    }
     &::after {
       content: "";
       position: absolute;

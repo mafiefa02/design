@@ -74,7 +74,7 @@ The feel: Linear's calm, dense precision, with Emil Kowalski's motion. Quiet sur
 
 Anatomy for the pieces every app uses.
 
-- **Rule. Controls meet the iOS and Android touch targets on touch screens.** Size every control with `h-control-sm`, `h-control` or `h-control-lg`, never a fixed `h-7`. With a mouse they are 24 / 28 / 32px; on a touch screen they become 36 / 44 / 48px, which is iOS's 44pt control. Anything that still draws under 48px on touch (icon buttons, compact controls, checkboxes) also gets `hit`, which grows its hit area to Android's 48dp without changing its look. Native apps use `DS.Control` / `DsControl` and `minTarget` (44pt iOS, 48dp Android).
+- **Rule. Controls meet the iOS and Android touch targets on touch screens.** Size every control with `h-control-sm`, `h-control` or `h-control-lg`, never a fixed `h-7`. With a mouse they are 24 / 28 / 32px; on a touch screen they become 36 / 44 / 48px, which is iOS's 44pt control. Anything that still draws under 48px on touch (icon buttons, compact controls, checkboxes) also gets `hit`, which grows its hit area to Android's 48dp without changing its look. `hit` uses `::after`, so it doesn't work on native checkboxes, under `overflow-hidden`, or on elements that already use `::after`; wrap those in a `hit` element instead. Native apps use `DS.Control` / `DsControl` and `minTarget` (44pt iOS, 48dp Android).
   Why: desktop-sized controls are too small for fingers and miss the platform touch-target guidance.
   <!-- 2026-12-13: "I feel like those buttons are too small and does not meet the recommended iOS and Android touch targets." -->
 
@@ -89,7 +89,7 @@ Anatomy for the pieces every app uses.
 | Toast | Sonner. Bottom-right on desktop, bottom-center on phones. Same surface as a menu. One line, plus an "Undo" action when it can be undone. |
 | Status | A 6px dot or Lucide icon plus a word. Not a filled pill. |
 | Keyboard shortcut | `font-mono text-xs text-faint`, no box unless it sits alone. |
-| List row | `min-h-9` with a mouse; at least `h-control` (44px) on touch. |
+| List row | `min-h-control-row`: 36px with a mouse, 44px on touch. |
 | Empty state | One sentence that points forward, and the one action that fixes it. |
 
 ## Motion

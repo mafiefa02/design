@@ -52,8 +52,21 @@ const checks: Check[] = [
   },
   {
     id: "fixed-control-height",
-    line: /(?=.*\bpress\b)(?=.*(?<![\w-])(min-)?h-(6|7|8|9)\b)/,
-    why: "Pressable controls use h-control-sm / h-control / h-control-lg so they reach 44px on touch screens.",
+    file: (text) =>
+      text.split("\n").flatMap((line, i) =>
+        [...line.matchAll(/(["'`])(.*?)\1/g)].some(
+          ([, , cls]) => /\bpress\b/.test(cls) && /(?<![\w-])(min-)?(h|size)-(6|7|8|9)\b/.test(cls),
+        )
+          ? [i]
+          : [],
+      ),
+    why: "Pressable controls use h-control-sm / h-control / h-control-lg / min-h-control-row, so they reach 44px on touch screens.",
+    exts: web,
+  },
+  {
+    id: "zoom-disabled",
+    line: /user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b/,
+    why: "Never disable zoom. Fields at 16px stop iOS zooming in; the base styles already do it.",
     exts: web,
   },
   {

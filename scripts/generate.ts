@@ -43,7 +43,15 @@ type Rules = { [selector: string]: Rules | string };
 
 const controlVars = (pointer: keyof typeof t.control) =>
   Object.fromEntries(Object.entries(t.control[pointer]).map(([k, v]) => [`control-${k}`, `${v}px`]));
-const touchVars: Rules = { "@media (pointer: coarse)": { ":root": Object.fromEntries(Object.entries(controlVars("coarse")).map(([k, v]) => [`--${k}`, v])) } };
+// Unlayered, so it beats Tailwind utilities (an input's `text-sm` would bring iOS zoom back),
+// and `:root:root` so it wins over a plain `:root` wherever the shadcn CLI places it.
+const touchVars: Rules = {
+  "@media (pointer: coarse)": {
+    ":root:root": Object.fromEntries(Object.entries(controlVars("coarse")).map(([k, v]) => [`--${k}`, v])),
+    // iOS zooms into any field under 16px and never zooms back out.
+    "input, textarea, select": { "font-size": "max(16px, 1em)" },
+  },
+};
 
 // Type and weight scale go into plain CSS too, so stacks without Tailwind get them.
 const typeVars = (): Record<string, string> => ({
@@ -119,10 +127,12 @@ const motion: Rules = {
   // They also keep Tailwind's ring-* working; the fallbacks cover stacks without Tailwind.
   "@utility shadow-raised": { "--tw-shadow": "var(--shadow-raised)", "box-shadow": composedShadow },
   "@utility shadow-overlay": { "--tw-shadow": "var(--shadow-overlay)", "box-shadow": composedShadow },
-  // Grows the hit area of a small control to the touch minimum without changing its look.
+  // A pseudo-element keeps the drawn size unchanged, at a cost: it can't work on
+  // replaced elements (native checkboxes), under overflow clipping, or on elements
+  // that already use ::after. Positioned elements keep their own position.
   "@utility hit": {
     "@media (pointer: coarse)": {
-      position: "relative",
+      "&:where(:not(.absolute, .fixed, .sticky))": { position: "relative" },
       "&::after": {
         content: '""',
         position: "absolute",
@@ -201,8 +211,7 @@ const base: Rules = {
       "-webkit-user-select": "none",
     },
     "a": { "touch-action": "manipulation" },
-    // iOS zooms into any field under 16px and never zooms back out.
-    "@media (pointer: coarse)": { "input, textarea, select": { "font-size": "max(16px, 1em)" } },
+
     body: {
       background: "var(--background)",
       color: "var(--foreground)",
@@ -235,6 +244,7 @@ const themeInline: Record<string, string> = {
   "spacing-control-sm": "var(--control-sm)",
   "spacing-control": "var(--control-md)",
   "spacing-control-lg": "var(--control-lg)",
+  "spacing-control-row": "var(--control-row)",
   "spacing-target": "var(--min-target)",
   ...Object.fromEntries((Object.keys(t.color.light) as t.ColorToken[]).map((k) => [`color-${k}`, `var(--${k})`])),
 };

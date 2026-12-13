@@ -8,6 +8,7 @@
   --spacing-control-sm: var(--control-sm);
   --spacing-control: var(--control-md);
   --spacing-control-lg: var(--control-lg);
+  --spacing-control-row: var(--control-row);
   --spacing-target: var(--min-target);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -103,7 +104,9 @@
 }
 @utility hit {
   @media (pointer: coarse) {
-    position: relative;
+    &:where(:not(.absolute, .fixed, .sticky)) {
+      position: relative;
+    }
     &::after {
       content: "";
       position: absolute;
@@ -239,11 +242,6 @@
   }
   a {
     touch-action: manipulation;
-  }
-  @media (pointer: coarse) {
-    input, textarea, select {
-      font-size: max(16px, 1em);
-    }
   }
   body {
     background: var(--background);

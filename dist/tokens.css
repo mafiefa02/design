@@ -3,6 +3,7 @@
   --control-sm: 24px;
   --control-md: 28px;
   --control-lg: 32px;
+  --control-row: 36px;
   --min-target: 48px;
   --radius: 0.5rem;
   --radius-sm: 0.25rem;
@@ -255,9 +256,13 @@
 }
 
 @media (pointer: coarse) {
-  :root {
+  :root:root {
     --control-sm: 36px;
     --control-md: 44px;
     --control-lg: 48px;
+    --control-row: 44px;
+  }
+  input, textarea, select {
+    font-size: max(16px, 1em);
   }
 }

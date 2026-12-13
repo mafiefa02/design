@@ -161,8 +161,8 @@ export const spacing = [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24];
 // touch screens get iOS's 44pt control height, and every target's hit area reaches
 // Android's 48dp even when it draws smaller.
 export const control = {
-  fine: { sm: 24, md: 28, lg: 32 },
-  coarse: { sm: 36, md: 44, lg: 48 },
+  fine: { sm: 24, md: 28, lg: 32, row: 36 },
+  coarse: { sm: 36, md: 44, lg: 48, row: 44 },
 };
 export const minTarget = { ios: 44, android: 48, web: 48 };
 

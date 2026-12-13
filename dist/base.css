@@ -24,11 +24,6 @@
   a {
     touch-action: manipulation;
   }
-  @media (pointer: coarse) {
-    input, textarea, select {
-      font-size: max(16px, 1em);
-    }
-  }
   body {
     background: var(--background);
     color: var(--foreground);
