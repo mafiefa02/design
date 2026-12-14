@@ -9,3 +9,5 @@ This repo is Afief's design system. Apps read it; agents change it when Afief's 
 - Before any UI change, read `DESIGN.md`.
 
 Commands: `pnpm tokens`, `pnpm check`, `pnpm type-check`.
+
+Releasing: bump `version` in `package.json`, merge to `main`, then push a matching tag (`git tag v0.3.2 && git push origin v0.3.2`). The `Publish` workflow publishes to npm through trusted publishing, so no npm login or token is needed. Don't run `npm publish` locally.
